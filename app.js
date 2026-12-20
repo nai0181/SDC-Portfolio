@@ -12,6 +12,7 @@ function bind(attr, change){
   });
 }
 bind('shot', key=>{
+  $('.shot').dataset.focus=key;
   $('.shot img').src='img/'+key+'.png';
   $('.shot img').alt=frames[key][0];
   $('#caption').textContent=frames[key][1];
@@ -31,6 +32,7 @@ bind('step', val=>{
   const n=Number(val);
   $('#state').textContent=['8 只近战怪，6 只占据内圈，2 只留在外圈。','右侧内圈怪被击败，留下一个空位。','外圈怪补进缺口，内圈恢复为 6 只，外圈剩 1 只。'][n];
   $('#victim').setAttribute('opacity',n===0?1:0);
+  $('#arrived').setAttribute('opacity',n===2?1:0);
   ['#vacant','#route'].forEach(id=>$(id).setAttribute('opacity',n===1?1:0));
   $('#reserve').setAttribute('x',n===2?84:128);
   $('#reserve').setAttribute('y',n===2?0:-43);

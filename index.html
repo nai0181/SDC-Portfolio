@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#0d1013"><meta name="robots" content="noindex,nofollow">
 <title>沈书鸿 · SDC 战斗 AI 作品集</title>
 <meta name="description" content="沈书鸿在三人 UE5 俯视角搜打撤项目 SDC 中负责的怪物 AI、群体协同与近战命中。附开发版实机截图。">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body id="top">
 <svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
@@ -31,27 +31,69 @@
  <section id="boss" class="case boss">
   <div class="copy">
    <div class="kicker">BOSS UTILITY AI</div><h2>Boss 如何选择下一招？</h2>
-   <p>我把追击、普攻、战斧、冲撞和裂地放进同一套决策逻辑。先排除距离、视线或冷却不满足的动作，再根据玩家的移动趋势、预计命中情况和有效伤害评分。</p>
-   <h3>玩家绕圈时，追还是打？</h3>
-   <p>玩家贴身绕圈，沿直线预测会误以为他即将跑远。我加入转向和半径稳定性判断，让 Boss 能区分绕圈和直线横移。</p>
-   <div class="result"><b>0 / 48</b><span>改进前选战斧</span><b>48 / 48</b><span>改进后选战斧</span></div>
-   <small>固定速度 250 cm/s，半径 143–190 cm 的绕圈测试。统计动作选择，不代表实战命中率。</small>
+   <p>玩家拉开距离时，Boss 可以继续追，也可以提前冲撞。我用效用评分让这两个动作和普攻、挥斧、裂地一起参与选择。</p>
+   <ol class="logic">
+    <li><b>筛选可用动作</b>检查视线、距离、高度差与冷却，淘汰当前无法起手的技能。</li>
+    <li><b>预测出招结果</b>根据玩家最近的走位，预测技能生效时的位置。攻击看命中把握和有效伤害，追击看多久能贴近。</li>
+    <li><b>执行并复核</b>选出得分最高的动作，起手前再核对目标和释放条件。调试面板同步显示评分。</li>
+   </ol>
   </div>
   <figure class="gallery" id="shots">
    <div class="switch" role="group" aria-label="选择实机画面"><button data-shot="range" aria-pressed="false">远距追击</button><button data-shot="combat" aria-pressed="true">冲撞预警</button><button data-shot="hidden" aria-pressed="false">下劈前摇</button></div>
-   <button class="shot" aria-label="放大查看 UE 编辑器原始截图"><img src="img/combat.png" alt="Boss 冲撞预警，屏幕右上角显示候选动作评分"><span><svg><use href="#zoom"/></svg></span></button>
+   <button class="shot" data-focus="combat" aria-label="放大查看 UE 编辑器原始截图"><img src="img/combat.png" alt="Boss 在玩家前方准备冲撞，红框标出判定区域"><span><svg><use href="#zoom"/></svg>查看原图</span></button>
    <figcaption aria-live="polite"><b>UE5 实机 · 测试地图</b><span id="caption">距玩家约 262 cm，冲撞 0.93 分，高于裂地 0.70 分和追击 0.49 分。红框显示冲撞范围。</span></figcaption>
   </figure>
+  <div class="analysis">
+   <div class="diagram">
+    <svg viewBox="0 0 454 320" role="img" aria-label="玩家在距 Boss 160 厘米处绕圈，0.5 秒后直线预测落在 190 厘米范围外，圆周预测仍在范围内">
+     <defs>
+      <pattern id="chartgrid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#c4d6e2" stroke-opacity=".09"/></pattern>
+      <linearGradient id="area"><stop stop-color="#c9954a" stop-opacity=".03"/><stop offset="1" stop-color="#c9954a" stop-opacity=".19"/></linearGradient>
+     </defs>
+     <rect width="454" height="320" fill="url(#chartgrid)"/>
+     <path d="M136 21A133 133 0 0 1 136 287Z" fill="url(#area)" stroke="#d3a76a" stroke-dasharray="4 4"/>
+     <path d="M136 42A112 112 0 0 1 136 266" fill="none" stroke="#8fa5ae" stroke-opacity=".42" stroke-dasharray="3 5"/>
+     <path d="M136 154H248M136 154 215.5 75.1" stroke="#b5b2a8" stroke-dasharray="3 5"/>
+     <path d="M248 154V66.5" fill="none" stroke="#f39475" stroke-dasharray="6 4" stroke-width="2.2"/>
+     <path d="M186 254.2A112 112 0 0 0 248 154" stroke="#9dafbd" stroke-width="2" stroke-dasharray="3 5" fill="none"/>
+     <path d="M248 154A112 112 0 0 0 215.5 75.1" fill="none" stroke="#8fe7df" stroke-width="3.4"/>
+     <circle cx="136" cy="154" r="24" fill="#13181b" stroke="#dfb777"/><text x="136" y="159" font-size="13" text-anchor="middle" fill="#efcb92">BOSS</text>
+     <g stroke-width="1.2" fill="none"><path d="M248 66.5 278 35H302" stroke="#f39475"/><path d="M215.5 75.1 182 57H128" stroke="#8fe7df"/><path d="M248 154H301" stroke="#dfdfdf"/><path d="M226 249 252 273H301" stroke="#dfb777"/></g>
+     <g font-size="16"><g fill="#f6a286"><circle cx="248" cy="66.5" r="5"/><text x="311" y="35">直线预测</text><text x="311" y="57">约 203 cm</text></g>
+     <g fill="#8fe7df"><circle cx="215.5" cy="75.1" r="5.5"/><text x="24" y="47">圆周预测</text><text x="24" y="69">160 cm</text></g>
+     <g fill="#eceae6"><circle cx="248" cy="154" r="6"/><text x="311" y="151">玩家当前位置</text><text x="311" y="173">160 cm</text></g>
+     <g fill="#eac387"><text x="311" y="270">战斧范围</text><text x="311" y="292">190 cm</text></g></g>
+    </svg>
+    <div class="legend">轨迹示意 · 同一次起手，预测半秒后的位置</div>
+   </div>
+   <div class="copy">
+    <h3>玩家明明在身边，Boss 为什么还在追？</h3>
+    <p>玩家以 250 cm/s 贴身绕圈。沿切线预测半秒，目标就到了战斧范围外。实际上，玩家与 Boss 的距离没变。</p>
+    <p>我用转向一致性、半径和角速度的稳定程度判断玩家是否在绕圈。轨迹越稳定，就越信任圆周预测。直线横移时仍以直线预测为主。</p>
+    <div class="comparison" aria-label="半径 160 厘米时的战斧效用评分对比">
+     <div><span>直线预测</span><i style="--score:10%"></i><b>0.10</b><strong>追击</strong></div>
+     <div><span>融合预测</span><i style="--score:89%"></i><b>0.89</b><strong>挥斧</strong></div>
+    </div>
+    <small>横条表示战斧评分，右侧为最终动作。半径从 143 到 190 cm 每隔 1 cm 测一次，旧版 48 次都追击，新版 48 次都挥斧。这里只统计选招。</small>
+   </div>
+   <details><summary>查看预测公式与反例</summary><p>令 c 为绕圈置信度，取值从 0 到 1。圆周模型用径向速度预测半径，用角速度预测方位。将两个预测位置按置信度加权。</p>
+    <div class="formula">预测位置 = (1 − c) × 直线位置 + c × 圆周位置</div>
+    <p>另一次 UE 测试中，玩家从 400 cm 处斜向后退，冲撞冷却、裂地可用。裂地评分只有 0.10–0.37，追击为 0.49–0.52。Boss 连续七轮选择追击，沿导航路径前进约 298 cm。</p>
+   </details>
+  </div>
  </section>
  <section id="group" class="case reverse">
   <div class="copy">
    <div class="kicker">GROUP BEHAVIOR</div><h2>让怪物从排队变成包围</h2>
-   <p>多只怪物都往玩家脚下寻路时，后排容易被前排挡住。我让近战怪共享一圈攻击位置，先到的怪物占据内圈，暂时没有空位的留在外圈警戒。</p>
-   <h3>只补空位，减少集体换位</h3>
-   <p>当一只内圈怪被击败，外圈怪可以补进缺口。玩家移动时，我用每只怪物的体型和目标位置检查间距，避免同一只怪的旧位置和新位置同时占位。</p>
-   <div class="switch" role="group" aria-label="切换补位示意"><button data-step="0" aria-pressed="true">初始围攻</button><button data-step="1" aria-pressed="false">击败一只</button><button data-step="2" aria-pressed="false">外圈补位</button></div>
+   <p>所有怪物都朝玩家脚下寻路时，后排会被挡住。我让近战怪共享一组随玩家移动的攻击位置，把“追玩家”拆成“选位置”和“补空位”。</p>
+   <ol class="logic">
+    <li><b>找位置</b>以第一只怪的接近方向为基准，每隔 60° 检查一个位置。如果六个方向都不合适，再检查中间的六个方向。</li>
+    <li><b>减少绕路</b>排除不可达、被遮挡或挤到队友的位置。在同一轮候选里，优先选路程短、转角小、接近原站位的点。</li>
+    <li><b>补空位</b>内圈最多六只。出现空位时，先给每只外圈怪找合适的站位，再让离各自目标点最近的一只补进来。</li>
+   </ol>
   </div>
   <figure class="tactics">
+   <div class="switch" role="group" aria-label="切换补位示意"><button data-step="0" aria-pressed="true">初始围攻</button><button data-step="1" aria-pressed="false">击败一只</button><button data-step="2" aria-pressed="false">外圈补位</button></div>
    <svg viewBox="0 0 520 315" role="img" aria-label="八怪围攻时六只在内圈，两只在外圈，出现空位后外圈补入一只">
     <defs>
      <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#abb5bb" stroke-opacity=".08"/></pattern>
@@ -64,7 +106,8 @@
      <g color="#f2bc76"><use href="#foe" x="-84"/><use href="#foe" x="-42" y="72.75"/><use href="#foe" x="42" y="72.75"/><use href="#foe" x="-42" y="-72.75"/><use href="#foe" x="42" y="-72.75"/><use id="victim" href="#foe" x="84"/></g>
      <circle id="vacant" cx="84" r="15" fill="none" stroke="#f2bc76" stroke-dasharray="3 3" opacity="0"/>
      <use href="#foe" x="-112" y="-75" color="#a0adbb"/>
-     <path id="route" d="M128-33 101-13m1-10-2 11 11 1" stroke="#f2bc76" fill="none" stroke-width="2" opacity="0"/>
+     <path id="route" d="M117-32 98-13m0-11v11h11" stroke="#f2bc76" fill="none" stroke-width="2" opacity="0"/>
+     <g id="arrived" opacity="0"><circle cx="128" cy="-43" r="15" stroke="#a0adbb" fill="none" stroke-dasharray="3 3"/><circle cx="84" cy="0" r="21" stroke="#8fe7df" fill="none"/><path d="M118-32 100-15" stroke="#8fe7df" stroke-dasharray="3 3"/></g>
      <use href="#foe" id="reserve" x="128" y="-43" color="#a0adbb"/>
      <circle r="22" stroke="#77cdd3" fill="#10272e"/><path fill="#97e3e5" d="M0-13 11 10 0 5-11 10Z"/>
     </g>
@@ -72,6 +115,11 @@
    </svg>
    <figcaption><b>机制示意图</b><span id="state" aria-live="polite">8 只近战怪，6 只占据内圈，2 只留在外圈。</span></figcaption>
   </figure>
+  <details class="slotNotes"><summary>查看选位公式与混编测试</summary>
+   <div class="formula">站位代价 = 移动距离 + 18 × 接近方向偏角 + 12 × 原站位偏角</div>
+   <p>距离用厘米，角度用弧度。没有原站位时省略最后一项。每轮选代价最低的有效位置，减少怪物为了换位而从玩家身后绕行。</p>
+   <p>一次混编测试中，队友的旧位置和新目标点同时占位，导致内圈没满就有怪退到外圈。我改成每只队友只取一个参考点。修正后，4 只哥布林和 1 只狼人跟随玩家走过 5 个点位，5.2 秒内始终保持 5 只在内圈。</p>
+  </details>
  </section>
  <section id="hit" class="case">
   <div class="copy"><div class="kicker">MELEE HIT DETECTION</div><h2>斧刃扫过时才结算伤害</h2>
@@ -100,5 +148,5 @@
 </main>
 <footer><div class="wrap"><div><strong>沈书鸿</strong>　杭州电子科技大学 · 软件工程</div><p>网易雷火课程实践 · 2026.12 开发版<br>项目仍在开发，当前以实机截图和机制示意图展示。</p><a href="#top">回到顶部</a></div></footer>
 <dialog aria-label="UE 编辑器实机截图"><button class="close" aria-label="关闭原图">×</button><div class="pan"><img alt="实机原图"></div><p></p></dialog>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body></html>
