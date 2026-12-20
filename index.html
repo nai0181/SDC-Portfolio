@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1013"><meta name="robots" content="noindex,nofollow">
+<title>沈书鸿 · SDC 战斗 AI 作品集</title>
+<meta name="description" content="沈书鸿在三人 UE5 俯视角搜打撤项目 SDC 中负责的怪物 AI、群体协同与近战命中。附开发版实机截图。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+<svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="crest" viewBox="0 0 40 44"><g stroke="currentColor" fill="none" stroke-width="1.7"><path d="M3 8 20 2l17 6v14q-2 10-17 19Q5 32 3 22z"/><path d="m20 6 3 7-3 17-3-17zM11 16l9 5 9-5M10 11v12l10 12 10-12V11" /></g></symbol>
+ <symbol id="eye" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="1.65" fill="none"><path d="M2 12q10-16 20 0-10 16-20 0Z"/><circle cx="12" cy="12" r="3.5"/></g></symbol>
+ <symbol id="zoom" viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+</svg>
+<header><div class="wrap nav">
+ <a class="brand" href="#top"><svg><use href="#crest"/></svg>沈书鸿<span>游戏开发作品集</span></a>
+ <nav aria-label="作品内容"><a href="#boss">Boss 决策</a><a href="#group">群怪协同</a><a href="#hit">近战判定</a><a href="#process">开发复盘</a></nav>
+ <span class="status">开发中</span>
+</div></header>
+<main>
+ <section class="hero" aria-label="项目介绍">
+  <div class="wrap"><div class="intro">
+   <h1><strong>SDC</strong>战斗 AI 设计与实现</h1>
+   <p>三人团队开发的 UE5 俯视角搜打撤游戏。<br>我负责怪物 AI、Boss 决策与战斗联调。</p>
+   <a class="cta" href="#shots"><svg><use href="#eye"/></svg>查看实机画面</a>
+  </div></div>
+  <small>AI 生成封面插画</small>
+ </section>
+ <div class="wrap">
+ <section id="boss" class="case boss">
+  <div class="copy">
+   <div class="kicker">BOSS UTILITY AI</div><h2>Boss 如何选择下一招？</h2>
+   <p>我把追击、普攻、战斧、冲撞和裂地放进同一套决策逻辑。先排除距离、视线或冷却不满足的动作，再根据玩家的移动趋势、预计命中情况和有效伤害评分。</p>
+   <h3>玩家绕圈时，追还是打？</h3>
+   <p>玩家贴身绕圈，沿直线预测会误以为他即将跑远。我加入转向和半径稳定性判断，让 Boss 能区分绕圈和直线横移。</p>
+   <div class="result"><b>0 / 48</b><span>改进前选战斧</span><b>48 / 48</b><span>改进后选战斧</span></div>
+   <small>固定速度 250 cm/s，半径 143–190 cm 的绕圈测试。统计动作选择，不代表实战命中率。</small>
+  </div>
+  <figure class="gallery" id="shots">
+   <div class="switch" role="group" aria-label="选择实机画面"><button data-shot="range" aria-pressed="false">远距追击</button><button data-shot="combat" aria-pressed="true">冲撞预警</button><button data-shot="hidden" aria-pressed="false">下劈前摇</button></div>
+   <button class="shot" aria-label="放大查看 UE 编辑器原始截图"><img src="img/combat.png" alt="Boss 冲撞预警，屏幕右上角显示候选动作评分"><span><svg><use href="#zoom"/></svg></span></button>
+   <figcaption aria-live="polite"><b>UE5 实机 · 测试地图</b><span id="caption">距玩家约 262 cm，冲撞 0.93 分，高于裂地 0.70 分和追击 0.49 分。红框显示冲撞范围。</span></figcaption>
+  </figure>
+ </section>
+ <section id="group" class="case reverse">
+  <div class="copy">
+   <div class="kicker">GROUP BEHAVIOR</div><h2>让怪物从排队变成包围</h2>
+   <p>多只怪物都往玩家脚下寻路时，后排容易被前排挡住。我让近战怪共享一圈攻击位置，先到的怪物占据内圈，暂时没有空位的留在外圈警戒。</p>
+   <h3>只补空位，减少集体换位</h3>
+   <p>当一只内圈怪被击败，外圈怪可以补进缺口。玩家移动时，我用每只怪物的体型和目标位置检查间距，避免同一只怪的旧位置和新位置同时占位。</p>
+   <div class="switch" role="group" aria-label="切换补位示意"><button data-step="0" aria-pressed="true">初始围攻</button><button data-step="1" aria-pressed="false">击败一只</button><button data-step="2" aria-pressed="false">外圈补位</button></div>
+  </div>
+  <figure class="tactics">
+   <svg viewBox="0 0 520 315" role="img" aria-label="八怪围攻时六只在内圈，两只在外圈，出现空位后外圈补入一只">
+    <defs>
+     <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#abb5bb" stroke-opacity=".08"/></pattern>
+     <g id="foe" stroke="currentColor"><circle r="15" fill="#151b20" stroke-width="1.5"/><path d="M-7-6 -4-3H4L7-6 6 2 0 8-6 2Z" fill="currentColor"/><path d="M-4 0l3 2m5-2L1 2" stroke="#151b20" stroke-width="1.8"/></g>
+    </defs>
+    <rect width="520" height="315" fill="url(#grid)"/>
+    <g transform="translate(260 158)">
+     <g fill="none"><circle r="135" stroke="#97a7b5" stroke-opacity=".5" stroke-dasharray="4 6"/><circle r="84" stroke="#ddac68" stroke-opacity=".6"/>
+     <path d="M-166 0h332M0-148v296M-116-116l232 232M116-116l-232 232" stroke="#aebac6" stroke-opacity=".13"/></g>
+     <g color="#f2bc76"><use href="#foe" x="-84"/><use href="#foe" x="-42" y="72.75"/><use href="#foe" x="42" y="72.75"/><use href="#foe" x="-42" y="-72.75"/><use href="#foe" x="42" y="-72.75"/><use id="victim" href="#foe" x="84"/></g>
+     <circle id="vacant" cx="84" r="15" fill="none" stroke="#f2bc76" stroke-dasharray="3 3" opacity="0"/>
+     <use href="#foe" x="-112" y="-75" color="#a0adbb"/>
+     <path id="route" d="M128-33 101-13m1-10-2 11 11 1" stroke="#f2bc76" fill="none" stroke-width="2" opacity="0"/>
+     <use href="#foe" id="reserve" x="128" y="-43" color="#a0adbb"/>
+     <circle r="22" stroke="#77cdd3" fill="#10272e"/><path fill="#97e3e5" d="M0-13 11 10 0 5-11 10Z"/>
+    </g>
+    <g fill="#bdc5cb" font-size="15"><path d="M158 112H100l-12-13M342 209h73l13 13" stroke="#828d93" fill="none"/><text x="26" y="101">外圈警戒</text><text x="430" y="228">内圈攻击</text><text x="260" y="203" text-anchor="middle" fill="#97e3e5">玩家</text></g>
+   </svg>
+   <figcaption><b>机制示意图</b><span id="state" aria-live="polite">8 只近战怪，6 只占据内圈，2 只留在外圈。</span></figcaption>
+  </figure>
+ </section>
+ <section id="hit" class="case">
+  <div class="copy"><div class="kicker">MELEE HIT DETECTION</div><h2>斧刃扫过时才结算伤害</h2>
+   <p>原来的挥斧在起手 0.50 秒后统一判伤，画面里的斧头却还在蓄力。我把判定窗口绑定到动画通知，逐帧追踪斧身与斧刃，在前后两帧之间做扫掠检测。</p>
+   <p>这样，站在不同方位的玩家会按斧刃扫过的顺序受击。同一次挥砍中，同一目标只扣一次血。</p>
+  </div>
+  <figure class="trace">
+   <svg viewBox="0 0 510 228" role="img" aria-label="从右前方到左前方的三个独立测试受击时刻分别为 0.531 秒、0.578 秒和 0.609 秒">
+    <defs><linearGradient id="sweep"><stop stop-color="#c79760" stop-opacity=".06"/><stop offset="1" stop-color="#fac47b" stop-opacity=".4"/></linearGradient></defs>
+    <path d="M255 199 75 130Q255 -26 435 130Z" fill="url(#sweep)"/>
+    <path d="M75 130Q255 -26 435 130" stroke="#e8b16b" fill="none" stroke-width="2"/>
+    <path d="M75 130 255 199 435 130M255 199V52" stroke="#b09979" stroke-dasharray="4 4" fill="none"/>
+    <g fill="#ffd493" stroke="#664629" stroke-width="3"><circle cx="75" cy="130" r="7"/><circle cx="255" cy="52" r="7"/><circle cx="435" cy="130" r="7"/></g>
+    <g text-anchor="middle" font-size="17" fill="#edddc9"><text x="75" y="83">左前方</text><text x="75" y="107">0.609 s</text><text x="255" y="29">正前方 · 0.578 s</text><text x="435" y="83">右前方</text><text x="435" y="107">0.531 s</text><text x="255" y="210" fill="#f7cc8e">BOSS</text></g>
+   </svg>
+   <figcaption><b>挥斧顺序示意</b><span>UE 无画面运行测试，三处站位分别测量。正前方 280 cm 的对照目标未受伤。</span></figcaption>
+  </figure>
+ </section>
+ <section id="process" class="review">
+  <div class="kicker">AI × UE5</div><h2>我怎样验证 AI 给出的方案</h2>
+  <div class="columns"><p>我用 ChatGPT、Codex 和 Antigravity 辅助梳理方案、编写代码与整理日志。判断改动是否有效时，我会把玩家能观察到的行为写成测试条件，在 UE 中复现。</p>
+  <p>一次测试里，Boss 选了追击却没有移动。我保持 1,350 cm 距离不变，换方向做对照，发现原目标在导航边界外。等导航生成后改用场内目标，两次测试中 Boss 都在约 0.45 秒内靠近了约 103 cm。</p></div>
+  <details><summary>我的其他工作与团队分工</summary><p>我用行为树、黑板、感知与导航实现近战怪的巡逻、追击、攻击和脱战返家，联调 GAS 伤害结算，参与待机脚滑修复和音效筛选。队友负责角色与输入框架、美术、动作及特效等工作，实机画面呈现三人共同成果。</p></details>
+ </section>
+ </div>
+</main>
+<footer><div class="wrap"><div><strong>沈书鸿</strong>　杭州电子科技大学 · 软件工程</div><p>网易雷火课程实践 · 2026.12 开发版<br>项目仍在开发，当前以实机截图和机制示意图展示。</p><a href="#top">回到顶部</a></div></footer>
+<dialog aria-label="UE 编辑器实机截图"><button class="close" aria-label="关闭原图">×</button><div class="pan"><img alt="实机原图"></div><p></p></dialog>
+<script src="app.js"></script>
+</body></html>
