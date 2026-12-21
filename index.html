@@ -32,8 +32,8 @@
     </div>
    </div>
    <nav class="roadmap" aria-label="三个核心问题">
-    <a href="#boss"><b>01</b><div><strong>贴身绕圈，Boss 为什么还在追？</strong><span>实机评分 · 绕圈轨迹预测</span></div></a>
-    <a href="#replay"><b>02</b><div><strong>冲撞落空，下劈为什么还能命中？</strong><span>双场录像 · 三招判定 · 挥斧扫掠</span></div></a>
+    <a href="#boss"><b>01</b><div><strong>该追还是该打，Boss 怎么选？</strong><span>实机评分 · 绕圈轨迹预测</span></div></a>
+    <a href="#replay"><b>02</b><div><strong>冲撞落空，下劈为何命中？</strong><span>双场录像 · 三招判定 · 挥斧扫掠</span></div></a>
     <a href="#group"><b>03</b><div><strong>前排堵住了路，后排怎么补上？</strong><span>同向冲锋对照 · 八怪补位</span></div></a>
    </nav>
   </div>
@@ -41,12 +41,12 @@
  </section>
 
  <div class="wrap">
-  <!-- ================= 01 贴身绕圈，Boss 为什么还在追 ================= -->
+  <!-- ================= 01 该追还是该打，Boss 怎么选 ================= -->
   <section id="boss" class="case-block" aria-labelledby="boss-title">
    <div class="case-head">
     <div class="kicker">01 · BOSS UTILITY AI</div>
-    <h2 id="boss-title">贴身绕圈，Boss 为什么还在追？</h2>
-    <p>旧版只沿切线做直线预测，玩家贴身绕圈时半秒后就被算到射程外；我把直线与圆周预测按置信度融合，配合每轮实机评分筛选，让 Boss 在 160 cm 绕圈点直接从追击切为挥斧。</p>
+    <h2 id="boss-title">该追还是该打，Boss 怎么选？</h2>
+    <p>玩家现在离得近，斧头落下时还打得到吗？我用玩家最近的走位预测落点，让 Boss 在追击和出招之间做选择。</p>
    </div>
 
    <div class="case boss">
@@ -96,7 +96,7 @@
      </div>
     </div>
     <div class="copy">
-     <h3>绕圈误判的原因与处理</h3>
+     <h3>贴身绕圈，Boss 为什么还在追？</h3>
      <ol class="beats">
       <li><b>直线切线失真</b>玩家在 160 cm 处绕圈时，沿切线外推 0.5 秒会落到约 203 cm，超出 190 cm 战斧射程，实际上距离没有拉开。</li>
       <li><b>置信度融合预测</b>用转向一致性、半径与角速度的稳定度估算绕圈置信度：越稳定越信任圆周预测，直线横移时仍以直线预测为主。</li>
@@ -115,16 +115,16 @@
    </details>
   </section>
 
-  <!-- ================= 02 冲撞落空，下劈为什么还能命中 ================= -->
+  <!-- ================= 02 冲撞落空，下劈为何命中 ================= -->
   <section id="replay" class="case-block" aria-labelledby="replay-title">
    <div class="case-head">
     <div class="kicker">02 · HIT DETECTION</div>
-    <h2 id="replay-title">冲撞落空，下劈为什么还能命中？</h2>
-    <p>我把冲撞、下劈和挥斧拆成三套独立判定，不再共用固定延迟：冲撞沿路径判碰、落空记 0 伤，下劈单独结算落点圆域，挥斧随斧刃逐帧扫掠。</p>
+    <h2 id="replay-title">冲撞落空，下劈为何命中？</h2>
+    <p>冲撞只检查沿途有没有撞到玩家。下劈会再检查一次落点，所以即使躲过冲撞，留在落点里仍会受伤。</p>
    </div>
 
    <div class="reel-head">
-    <p class="reel-sub">同场 Boss 自主选招实录 · 按初始距离对照</p>
+    <p class="reel-sub">两次实录，玩家站定，Boss 自主选招</p>
     <div class="switch" role="group" aria-label="按初始距离选择测试片段"><button data-clip="duel" aria-pressed="true">600 cm · 冲撞落空</button><button data-clip="cleave" aria-pressed="false">330 cm · 冲撞命中</button></div>
    </div>
    <div class="reel-layout">
@@ -184,7 +184,7 @@
    <div class="case-head">
     <div class="kicker">03 · GROUP COORDINATION</div>
     <h2 id="group-title">前排堵住了路，后排怎么补上？</h2>
-    <p>我为群怪设计了随玩家移动的共享站位，并在独立测试版改用两侧短路线与转折复判：同一只后排怪估算路程从约 11.36 m 缩到 5.85 m，全员进入攻击范围从 3.80 s 提前到 2.27 s。</p>
+    <p>六只近战怪从同一侧冲过来。前排已经开打了，后排却有一只还在绕大圈。它能不能更早找到空位？</p>
    </div>
 
    <div class="case group-grid">
@@ -220,14 +220,14 @@
        <a id="rush-before" class="before-link" href="media/rush.mp4?v=61" target="_blank" rel="noopener">看优化前实录 ↗</a>
       </div>
       <dl class="compare-metrics">
-       <div><dt>后排同只估算路程</dt><dd><s>约 11.36 m</s> → <strong>约 5.85 m</strong></dd></div>
+       <div><dt>同一只后排怪的路程</dt><dd><s>约 11.36 m</s> → <strong>约 5.85 m</strong></dd></div>
        <div><dt>最后一只进入范围</dt><dd><s>3.80 s</s> → <strong>2.27 s</strong></dd></div>
        <div><dt>首次伤害命中</dt><dd><strong>最晚约 2.8 s</strong>（6 只均实扣血）</dd></div>
       </dl>
      </div>
      <ol class="beats">
-      <li><b>绕远原因</b>旧版直接把起跑距离当成绕行半径，后排一只在队尾绕出大弧，走了约 11.36 m 才进攻击范围。</li>
-      <li><b>两侧短路线与留位</b>测试版先尝试两侧短路线，走到转折处再判断是否能直达玩家，并在停步前给相邻队友留出站位。</li>
+      <li><b>绕远原因</b>旧版按小怪与玩家的距离确定绕行半径，前排让开后，它还在沿原来的弧线跑，结果绕了约 11.36 m 才进攻击范围。</li>
+      <li><b>改用近路与留位</b>测试版先看两侧有没有近路，每到一个拐点再看能否直达自己的攻击位。停下前还要给相邻队友留够空间。</li>
       <li><b>内圈补位</b>内圈最多容纳 6 只；出现空位时先为外圈怪匹配站位，再让离目标点最近的一只补入，减少横穿人群。</li>
      </ol>
      <p class="scope-note">注：以上为固定玩家单场对照，换队形仍可能绕远；本次绕行试验由 Codex 辅助实现并在独立副本验证，未合入主工程。</p>
@@ -236,7 +236,7 @@
 
    <details class="fold slotNotes">
     <summary>查看采样细节、八怪补位记录与选位公式</summary>
-    <p id="rush-note">同向冲锋实机（独立测试版，210 帧、7 秒、30 fps）：玩家不动，6 只近战怪同侧两排起跑，起点与机位与优化前一致。按每 2 帧采样位置估算，同一只后排怪路程由约 11.36 m 缩短至约 5.85 m；6 只首次进入攻击范围依次为第 34 / 34 / 40 / 68 / 60 / 66 帧（约 1.13–2.27 秒，优化前最晚 3.80 秒）。进入范围与命中分开统计：测试版最晚约 2.8 秒打出首次伤害，6 只均有实扣血记录。</p>
+    <p id="rush-note">同向冲锋实机（独立测试版，210 帧、7 秒、30 fps）：玩家不动，6 只近战怪同侧两排起跑，起点与机位与优化前一致。按每 2 帧采样位置估算，同一只后排怪路程由约 11.36 m 缩短至约 5.85 m；6 只怪首次进入攻击范围的帧号按怪物编号记录，依次为第 34 / 34 / 40 / 68 / 60 / 66 帧（约 1.13–2.27 秒，优化前最晚 3.80 秒）。进入范围与命中分开统计：测试版最晚约 2.8 秒打出首次伤害，6 只均有实扣血记录。</p>
     <p id="pack-note">八怪补位实机：在 Boss 测试房单独生成 8 只近战怪。脚本在 3.4 秒时移除右侧的一只内圈怪。站位记录显示，右侧外圈怪约在 3.6 秒获得内圈位置。到 4.3 秒，行为树黑板显示它已进入攻击范围。左侧外圈怪留在原地。</p>
     <div class="formula"><span>站位代价 = 移动距离</span> <span>+ 18 × 接近方向偏角</span> <span>+ 12 × 原站位偏角</span></div>
     <p>距离用厘米，角度用弧度；没有原站位时省略最后一项。每轮取总代价最低的有效点位。</p>
