@@ -11,21 +11,37 @@ function bind(attr, change){
     change(b.dataset[attr]);
   });
 }
+let selected='combat';
 bind('shot', key=>{
-  $('.shot').dataset.focus=key;
-  $('.shot img').src='img/'+key+'.png';
+  selected=key;
+  $('.shot img').src='img/'+key+'.webp';
   $('.shot img').alt=frames[key][0];
   $('#caption').textContent=frames[key][1];
+  $('#inspect').textContent=key==='hidden'?'放大血条':'放大评分';
 });
 const modal=$('dialog');
-$('.shot').onclick=()=>{
-  $('dialog img').src=$('.shot img').src;
-  $('dialog img').alt=$('.shot img').alt;
+function showFrame(detail){
+  const hp=selected==='hidden';
+  const frame=$('.pan');
+  const img=$('.pan img');
+  const label=hp?'玩家血条':'决策评分';
+  modal.classList.toggle('detail',detail);
+  $('#shot-title').textContent=$('[data-shot="'+selected+'"]').textContent+' · '+(detail?label:'完整视口');
+  $('#toggle-view').textContent=detail?'查看全图':$('#inspect').textContent;
+  img.src=$('.shot img').src;
+  img.alt=detail ? label+'局部放大' : $('.shot img').alt;
+  // Read only the native viewport pixels. No new or reconstructed HUD labels.
+  const [x,y,w,h]=detail?(hp?[7,7,255,86]:[845,31,239,166]):[0,0,1084,562];
+  frame.style.aspectRatio=w+'/'+h;
+  img.style.width=(1084/w*100)+'%';
+  img.style.left=(-x/w*100)+'%';
+  img.style.top=(-y/h*100)+'%';
   $('dialog p').textContent=$('#caption').textContent;
-  modal.showModal();
-  const pan=$('.pan');
-  pan.scrollLeft=(pan.scrollWidth-pan.clientWidth)*0.68;
-};
+  if(!modal.open)modal.showModal();
+}
+$('.shot').onclick=$('#full').onclick=()=>showFrame(false);
+$('#inspect').onclick=()=>showFrame(true);
+$('#toggle-view').onclick=()=>showFrame(!modal.classList.contains('detail'));
 $('.close').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal)modal.close()};
 bind('step', val=>{
