@@ -60,3 +60,82 @@ function updateNav(){
   links.forEach(link=>link===current?link.setAttribute('aria-current','location'):link.removeAttribute('aria-current'));
 }
 addEventListener('scroll',updateNav,{passive:true});updateNav();
+
+// These markers are local to each recording. Both start at the first retained frame.
+const reel = $('#clip'), playCover = $('#start-clip'), speed = $('#speed');
+const takes = {
+  duel: {
+    alt: '侧面实机，Boss 裂地、冲撞和下劈',
+    marks: [[0,'裂地前摇'],[2.1,'裂隙扩散'],[4,'二次爆发'],[4.8,'冲撞接下劈']],
+    note: $('#reel-note').textContent
+  },
+  cleave: {
+    alt: '正面实机，冲撞停下后 Boss 跃起下劈，落点再次爆发',
+    marks: [[0,'冲撞预警'],[0.8,'冲撞停止'],[1.4,'下劈命中'],[3.2,'落点爆发']],
+    note:'看地面的红圈。冲撞停下后，玩家仍在下劈范围内。下劈和之后的地面爆发各造成 34 点伤害。'
+  }
+};
+let take='duel', half=false;
+function playAt(time){
+  if(time!==undefined) reel.currentTime=time;
+  reel.playbackRate=half?0.5:1;
+  const attempt=reel.play();
+  if(attempt) attempt.catch(err=>{
+    if(err.name!=='AbortError') playCover.hidden=true;
+  });
+}
+function highlightCue(){
+  const active=takes[take].marks.filter(([t])=>t<=reel.currentTime+0.008).length-1;
+  Array.from($('#cues').children).forEach((el,i)=>{
+    if(i===active) el.setAttribute('aria-current','true');
+    else el.removeAttribute('aria-current');
+  });
+}
+function makeCues(){
+  const nodes=takes[take].marks.map(([t,action])=>{
+    const btn=document.createElement('button');
+    btn.className='cue';
+    const label=document.createElement('span');
+    label.textContent='0'+t.toFixed(1)+'s';
+    btn.append(label,document.createTextNode(action));
+    btn.onclick=()=>playAt(t);
+    return btn;
+  });
+  $('#cues').replaceChildren(...nodes);
+  $('#reel-note').textContent=takes[take].note;
+  highlightCue();
+}
+bind('clip',key=>{
+  if(take!==key){
+    take=key;
+    reel.pause();
+    $('.stage').classList.toggle('front',key==='cleave');
+    reel.poster='media/'+key+'.webp';
+    reel.src='media/'+key+'.mp4';
+    reel.setAttribute('aria-label',takes[key].alt);
+    $('#external').href=reel.src;
+    makeCues();
+  }
+  playAt(0);
+});
+speed.onclick=()=>{
+  half=!half;
+  reel.defaultPlaybackRate=reel.playbackRate=half?0.5:1;
+  speed.setAttribute('aria-pressed',String(half));
+  speed.textContent=half?'恢复原速':'0.5× 慢放';
+};
+reel.addEventListener('timeupdate',highlightCue);
+reel.addEventListener('seeked',highlightCue);
+reel.addEventListener('play',()=>{playCover.hidden=true});
+reel.addEventListener('ended',()=>{playCover.hidden=false});
+reel.addEventListener('error',()=>{
+  playCover.hidden=true;
+  $('#reel-note').textContent='视频加载失败，可点「单独打开」或查看下方实机截图。';
+});
+playCover.hidden=false;
+playCover.onclick=()=>playAt(0);
+$('#play-reel').addEventListener('click',()=>{
+  if(take==='duel') playAt(0);
+  else $('[data-clip="duel"]').click();
+});
+makeCues();

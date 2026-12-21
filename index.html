@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0d1013"><meta name="robots" content="noindex,nofollow">
 <title>沈书鸿 · SDC 战斗 AI 作品集</title>
-<meta name="description" content="沈书鸿在三人 UE5 俯视角搜打撤项目 SDC 中负责的怪物 AI、群体协同与近战命中。附开发版实机截图。">
+<meta name="description" content="沈书鸿在三人 UE5 俯视角搜打撤项目 SDC 中负责的怪物 AI、群体协同与近战命中。含 UE5 实机回放、分段慢放与开发复盘。">
 <link rel="preload" as="image" href="img/cover.webp" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body id="top">
 <svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
@@ -16,7 +16,7 @@
 </svg>
 <header><div class="wrap nav">
  <a class="brand" href="#top"><svg><use href="#crest"/></svg>沈书鸿<span>游戏开发作品集</span></a>
- <nav aria-label="作品内容"><a href="#boss">Boss 决策</a><a href="#group">群怪协同</a><a href="#hit">近战判定</a><a href="#process">开发复盘</a></nav>
+ <nav aria-label="作品内容"><a href="#replay">实机回放</a><a href="#boss">Boss 决策</a><a href="#group">群怪协同</a><a href="#hit">近战判定</a><a href="#process">开发复盘</a></nav>
  <span class="status">开发中</span>
 </div></header>
 <main>
@@ -24,11 +24,32 @@
   <div class="wrap"><div class="intro">
    <h1><strong>SDC</strong>战斗 AI 设计与实现</h1>
    <p>三人团队开发的 UE5 俯视角搜打撤游戏。<br>我负责怪物 AI、Boss 决策与战斗联调。</p>
-   <a class="cta" href="#shots"><svg><use href="#eye"/></svg>查看实机画面</a>
+   <div class="hero-actions"><a class="cta" href="#replay" id="play-reel"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M4 2 18 10 4 18Z"/></svg>播放实机演示</a><a class="jump" href="#boss">查看决策逻辑 <span aria-hidden="true">↓</span></a></div>
   </div></div>
   <small>AI 生成封面插画</small>
  </section>
  <div class="wrap">
+ <section id="replay" aria-labelledby="replay-title">
+  <div class="reel-head">
+   <div><div class="kicker">UE5 GAMEPLAY</div><h2 id="replay-title">冲撞落空，为什么下劈还能命中？</h2></div>
+   <div class="switch" role="group" aria-label="选择测试片段"><button data-clip="duel" aria-pressed="true">侧面 · 完整连招</button><button data-clip="cleave" aria-pressed="false">正面 · 下劈复测</button></div>
+  </div>
+  <div class="reel-layout">
+   <figure class="player">
+    <div class="stage">
+     <video id="clip" playsinline muted controls preload="none" poster="media/duel.webp" src="media/duel.mp4" aria-label="侧面实机，Boss 裂地、冲撞和下劈" aria-describedby="reel-note">请使用下方链接打开实机视频。</video>
+     <button id="start-clip" aria-label="播放当前片段" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z" fill="currentColor"/></svg></button>
+    </div>
+    <figcaption class="clipbar"><span>UE 5.6.1 · 测试地图 · 30 帧/秒 · 无声</span><div><button id="speed" aria-pressed="false" title="切换正常速度和半速">0.5× 慢放</button><a id="external" href="media/duel.mp4" target="_blank" rel="noopener">单独打开 ↗</a></div></figcaption>
+    <noscript><a href="media/cleave.mp4">观看正面下劈复测</a></noscript>
+   </figure>
+   <div class="chapters"><div class="cue-head"><b>关键时刻</b><span>点击跳转</span></div>
+    <div id="cues" role="group" aria-label="按时间回放关键动作"></div>
+    <p id="reel-note">冲撞只前进了 300 cm，没碰到玩家。后续下劈单独计算落点，玩家仍在红圈内，这次受到了 34 点伤害。</p>
+   </div>
+  </div>
+  <p class="reel-credit">两段录像分别测试不同站位。脚本固定玩家位置，Boss 自主选招。我负责决策与战斗联调，队友负责角色框架、动作和特效。</p>
+ </section>
  <section id="boss" class="case boss">
   <div class="copy">
    <div class="kicker">BOSS UTILITY AI</div><h2>Boss 如何选择下一招？</h2>
@@ -142,16 +163,16 @@
  </section>
  <section id="process" class="review">
   <div class="kicker">AI × UE5</div><h2>我怎样验证 AI 给出的方案</h2>
-  <div class="columns"><p>我用 ChatGPT、Codex 和 Antigravity 辅助梳理方案、编写代码与整理日志。判断改动是否有效时，我会把玩家能观察到的行为写成测试条件，在 UE 中复现。</p>
+  <div class="columns"><p>我把“玩家绕圈时，Boss 不要一路跟着跑”拆成两个问题。技能生效时，玩家还在攻击范围内吗？横移会不会被误判成绕圈？我用 ChatGPT 和 Codex 辅助梳理规则、编写测试，再到 UE 里检查选招和预测轨迹。</p>
   <p>一次测试里，Boss 选了追击却没有移动。我保持 1,350 cm 距离不变，换方向做对照，发现原目标在导航边界外。等导航生成后改用场内目标，两次测试中 Boss 都在约 0.45 秒内靠近了约 103 cm。</p></div>
   <details><summary>我的其他工作与团队分工</summary><p>我用行为树、黑板、感知与导航实现近战怪的巡逻、追击、攻击和脱战返家，联调 GAS 伤害结算，参与待机脚滑修复和音效筛选。队友负责角色与输入框架、美术、动作及特效等工作，实机画面呈现三人共同成果。</p></details>
  </section>
  </div>
 </main>
-<footer><div class="wrap"><div><strong>沈书鸿</strong>　杭州电子科技大学 · 软件工程</div><p>网易雷火课程实践 · 2026.12 开发版<br>项目仍在开发，当前以实机截图和机制示意图展示。</p><a href="#top">回到顶部</a></div></footer>
+<footer><div class="wrap"><div><strong>沈书鸿</strong>　杭州电子科技大学 · 软件工程</div><p>网易雷火课程实践 · 2026.12 开发版<br>实机录制来自开发版测试地图，机制图为示意。</p><a href="#top">回到顶部</a></div></footer>
 <dialog aria-labelledby="shot-title">
  <div class="viewer-tools"><b id="shot-title"></b><button id="toggle-view"></button><button class="close" aria-label="关闭大图" autofocus>×</button></div>
  <div class="pan"><img alt="实机原图"></div><p></p>
 </dialog>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body></html>
