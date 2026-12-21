@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0d1013"><meta name="robots" content="noindex,nofollow">
 <title>沈书鸿 · SDC 战斗 AI 作品集</title>
-<meta name="description" content="沈书鸿在三人 UE5 俯视角搜打撤项目 SDC 中负责的怪物 AI、群体协同与近战命中。含 UE5 实机回放、分段慢放与开发复盘。">
+<meta name="description" content="沈书鸿在三人 UE5 俯视角搜打撤项目 SDC 中负责的 Boss 决策、群怪协同与近战判定。含 UE5 实机回放、分段慢放与开发复盘。">
 <link rel="preload" as="image" href="img/cover.webp" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body id="top">
 <svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
@@ -23,7 +23,7 @@
  <section class="hero" aria-label="项目介绍">
   <div class="wrap"><div class="intro">
    <h1><strong>SDC</strong>战斗 AI 设计与实现</h1>
-   <p>三人团队开发的 UE5 俯视角搜打撤游戏。<br>我负责怪物 AI、Boss 决策与战斗联调。</p>
+   <p>三人团队开发的 UE5 俯视角搜打撤游戏。<br>我用 C++ 和蓝图实现 Boss 决策、群怪补位与近战判定。</p>
    <div class="hero-actions"><a class="cta" href="#replay" id="play-reel"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M4 2 18 10 4 18Z"/></svg>播放实机演示</a><a class="jump" href="#boss">查看决策逻辑 <span aria-hidden="true">↓</span></a></div>
   </div></div>
   <small>AI 生成封面插画</small>
@@ -31,8 +31,8 @@
  <div class="wrap">
  <section id="replay" aria-labelledby="replay-title">
   <div class="reel-head">
-   <div><div class="kicker">UE5 GAMEPLAY</div><h2 id="replay-title">冲撞落空，为什么下劈还能命中？</h2></div>
-   <div class="switch" role="group" aria-label="选择测试片段"><button data-clip="duel" aria-pressed="true">侧面 · 完整连招</button><button data-clip="cleave" aria-pressed="false">正面 · 下劈复测</button></div>
+   <div><div class="kicker">UE5 GAMEPLAY</div><h2 id="replay-title">冲撞落空，下劈为何还能命中？</h2></div>
+   <div class="switch" role="group" aria-label="按初始距离选择测试片段"><button data-clip="duel" aria-pressed="true">600 cm · 冲撞落空</button><button data-clip="cleave" aria-pressed="false">330 cm · 冲撞命中</button></div>
   </div>
   <div class="reel-layout">
    <figure class="player">
@@ -40,15 +40,16 @@
      <video id="clip" playsinline muted controls preload="none" poster="media/duel.webp" src="media/duel.mp4" aria-label="侧面实机，Boss 裂地、冲撞和下劈" aria-describedby="reel-note">请使用下方链接打开实机视频。</video>
      <button id="start-clip" aria-label="播放当前片段" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z" fill="currentColor"/></svg></button>
     </div>
-    <figcaption class="clipbar"><span>UE 5.6.1 · 测试地图 · 30 帧/秒 · 无声</span><div><button id="speed" aria-pressed="false" title="切换正常速度和半速">0.5× 慢放</button><a id="external" href="media/duel.mp4" target="_blank" rel="noopener">单独打开 ↗</a></div></figcaption>
-    <noscript><a href="media/cleave.mp4">观看正面下劈复测</a></noscript>
+    <figcaption class="clipbar"><span>UE 5.6.1 · Boss 测试房 · 30 帧/秒 · 无声</span><div><button id="speed" aria-pressed="false" title="切换正常速度和半速">0.5× 慢放</button><a id="external" href="media/duel.mp4" target="_blank" rel="noopener">单独打开 ↗</a></div></figcaption>
+    <noscript><a href="media/cleave.mp4">观看 330 cm 对照测试</a></noscript>
    </figure>
-   <div class="chapters"><div class="cue-head"><b>关键时刻</b><span>点击跳转</span></div>
+   <div class="chapters"><div class="cue-head"><b>关键时刻</b><span>玩家扣血</span></div>
     <div id="cues" role="group" aria-label="按时间回放关键动作"></div>
-    <p id="reel-note">冲撞只前进了 300 cm，没碰到玩家。后续下劈单独计算落点，玩家仍在红圈内，这次受到了 34 点伤害。</p>
+    <p id="reel-note">Boss 冲了 300 cm，没碰到玩家。下劈会单独检查落点，玩家仍在下劈范围内，扣了 34 点血。</p>
+    <a class="related" href="#group">看 8 只近战怪如何补位 ↓</a>
    </div>
   </div>
-  <p class="reel-credit">两段录像分别测试不同站位。脚本固定玩家位置，Boss 自主选招。我负责决策与战斗联调，队友负责角色框架、动作和特效。</p>
+  <p class="reel-credit">两次测试都固定玩家位置，让 Boss 自主选招。点击时间点可回放，扣血数值取自对应场次的 UE 日志。角色框架、动作和特效由队友完成。</p>
  </section>
  <section id="boss" class="case boss">
   <div class="copy">
@@ -62,9 +63,9 @@
   </div>
   <figure class="gallery" id="shots">
    <div class="switch" role="group" aria-label="选择实机画面"><button data-shot="range" aria-pressed="false">远距追击</button><button data-shot="combat" aria-pressed="true">冲撞预警</button><button data-shot="hidden" aria-pressed="false">下劈前摇</button></div>
-   <button class="shot" aria-label="放大查看完整实机画面" aria-haspopup="dialog"><img src="img/combat.webp" width="1084" height="562" alt="Boss 冲撞预警，右上角显示候选动作评分。"></button>
-   <div class="shot-tools"><b>UE5 实机 · 测试地图</b><button id="inspect" aria-haspopup="dialog">放大评分</button><button id="full" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#zoom"/></svg>查看全图</button></div>
-   <figcaption id="caption" aria-live="polite">距玩家约 262 cm，冲撞 0.93 分，高于裂地 0.70 分和追击 0.49 分。红框显示冲撞范围。</figcaption>
+   <button class="shot" aria-label="放大查看完整实机画面" aria-haspopup="dialog"><img src="img/combat.webp" width="1084" height="562" alt="早期白盒调试截图：Boss 冲撞预警，红框标出冲撞范围，右上角显示候选动作评分。"></button>
+   <div class="shot-tools"><b>早期白盒调试图</b><button id="inspect" aria-haspopup="dialog">放大评分</button><button id="full" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#zoom"/></svg>查看全图</button></div>
+   <figcaption id="caption" aria-live="polite">早期白盒测试图（开启调试面板）。距玩家约 262 cm，冲撞 0.93 分，高于裂地 0.70 分与追击 0.49 分，红框为冲撞范围。</figcaption>
   </figure>
   <div class="analysis">
    <div class="diagram">
@@ -110,14 +111,15 @@
    <div class="kicker">GROUP BEHAVIOR</div><h2>让怪物从排队变成包围</h2>
    <p>所有怪物都朝玩家脚下寻路时，后排会被挡住。我让近战怪共享一组随玩家移动的攻击位置，把“追玩家”拆成“选位置”和“补空位”。</p>
    <ol class="logic">
-    <li><b>找位置</b>多只近战怪同时锁定玩家时，以最近那只的方向为起点，每隔 60° 检查一个位置。如果六个方向都不合适，再检查中间的六个方向。</li>
+    <li><b>找位置</b>以第一只接近玩家的怪为基准，同帧有多只时取最近的那只。每隔 60° 检查一个位置，六个方向都不合适时，再检查中间的六个方向。</li>
     <li><b>减少绕路</b>排除不可达、被遮挡或挤到队友的位置。在同一轮候选里，优先选路程短、转角小、接近原站位的点。</li>
     <li><b>补空位</b>内圈最多六只。出现空位时，先给每只外圈怪找合适的站位，再让离各自目标点最近的一只补进来。</li>
    </ol>
   </div>
   <figure class="tactics">
-   <div class="switch" role="group" aria-label="切换补位示意"><button data-step="0" aria-pressed="true">初始围攻</button><button data-step="1" aria-pressed="false">击败一只</button><button data-step="2" aria-pressed="false">外圈补位</button></div>
-   <svg viewBox="0 0 520 315" role="img" aria-label="八怪围攻时六只在内圈，两只在外圈，出现空位后外圈补入一只">
+   <div class="switch" role="group" aria-label="选择群怪演示形式"><button data-mode="video" aria-pressed="true">UE5 实机</button><button data-mode="map" aria-pressed="false">站位示意图</button><a href="media/pack.mp4" target="_blank" rel="noopener">单独打开 ↗</a></div>
+   <video id="pack" playsinline muted controls preload="none" src="media/pack.mp4" poster="media/pack.webp" aria-label="八只近战怪围攻，右侧外圈怪补位" aria-describedby="pack-note"></video>
+   <svg id="formation" hidden viewBox="0 0 520 315" role="img" aria-label="八怪围攻时六只在内圈，两只在外圈，出现空位后外圈补入一只">
     <defs>
      <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#abb5bb" stroke-opacity=".08"/></pattern>
      <g id="foe" stroke="currentColor"><circle r="15" fill="#151b20" stroke-width="1.5"/><path d="M-7-6 -4-3H4L7-6 6 2 0 8-6 2Z" fill="currentColor"/><path d="M-4 0l3 2m5-2L1 2" stroke="#151b20" stroke-width="1.8"/></g>
@@ -128,7 +130,7 @@
      <path d="M-166 0h332M0-148v296M-116-116l232 232M116-116l-232 232" stroke="#aebac6" stroke-opacity=".13"/></g>
      <g color="#f2bc76"><use href="#foe" x="-84"/><use href="#foe" x="-42" y="72.75"/><use href="#foe" x="42" y="72.75"/><use href="#foe" x="-42" y="-72.75"/><use href="#foe" x="42" y="-72.75"/><use id="victim" href="#foe" x="84"/></g>
      <circle id="vacant" cx="84" r="15" fill="none" stroke="#f2bc76" stroke-dasharray="3 3" opacity="0"/>
-     <use href="#foe" x="-112" y="-75" color="#a0adbb"/>
+     <use href="#foe" x="-132" y="-24" color="#a0adbb"/>
      <path id="route" d="M117-32 98-13m0-11v11h11" stroke="#f2bc76" fill="none" stroke-width="2" opacity="0"/>
      <g id="arrived" opacity="0"><circle cx="128" cy="-43" r="15" stroke="#a0adbb" fill="none" stroke-dasharray="3 3"/><circle cx="84" cy="0" r="21" stroke="#8fe7df" fill="none"/><path d="M118-32 100-15" stroke="#8fe7df" stroke-dasharray="3 3"/></g>
      <use href="#foe" id="reserve" x="128" y="-43" color="#a0adbb"/>
@@ -136,9 +138,11 @@
     </g>
     <g fill="#bdc5cb" font-size="15"><path d="M158 112H100l-12-13M342 209h73l13 13" stroke="#828d93" fill="none"/><text x="26" y="101">外圈警戒</text><text x="430" y="228">内圈攻击</text><text x="260" y="203" text-anchor="middle" fill="#97e3e5">玩家</text></g>
    </svg>
-   <figcaption><b>机制示意图</b><span id="state" aria-live="polite">8 只近战怪，6 只占据内圈，2 只留在外圈。</span></figcaption>
+   <div class="switch steps" role="group" aria-label="跳转到补位阶段"><button data-step="0" aria-pressed="true">初始围攻</button><button data-step="1" aria-pressed="false">右侧空位</button><button data-step="2" aria-pressed="false">外圈补位</button></div>
+   <figcaption><b id="pack-time">0.0 s</b><span id="state" aria-live="polite">8 只近战怪从四周靠近，6 只进入内圈，2 只在外圈等待。</span></figcaption>
   </figure>
-  <details class="slotNotes"><summary>查看选位公式与混编测试</summary>
+  <details class="slotNotes"><summary>查看补位时间、选位公式与混编测试</summary>
+   <p id="pack-note">这段实机在 Boss 测试房单独生成 8 只近战怪。脚本在 3.4 秒时移除右侧的一只内圈怪。站位记录显示，右侧外圈怪约在 3.6 秒获得内圈位置。到 4.3 秒，行为树黑板显示它已进入攻击范围。左侧外圈怪留在原地。</p>
    <div class="formula"><span>站位代价 = 移动距离</span> <span>+ 18 × 接近方向偏角</span> <span>+ 12 × 原站位偏角</span></div>
    <p>距离用厘米，角度用弧度。没有原站位时省略最后一项。每轮选代价最低的有效位置，减少怪物为了换位而从玩家身后绕行。</p>
    <p>一次混编测试中，队友的旧位置和新目标点同时占位，导致内圈没满就有怪退到外圈。我改成每只队友只取一个参考点。修正后，4 只哥布林和 1 只狼人跟随玩家走过 5 个点位，5.2 秒内始终保持 5 只在内圈。</p>
@@ -148,6 +152,7 @@
   <div class="copy"><div class="kicker">MELEE HIT DETECTION</div><h2>斧刃扫过时才结算伤害</h2>
    <p>原来的挥斧在起手 0.50 秒后统一判伤，画面里的斧头却还在蓄力。我把判定窗口绑定到动画通知，逐帧追踪斧身与斧刃，在前后两帧之间做扫掠检测。</p>
    <p>这样，站在不同方位的玩家会按斧刃扫过的顺序受击。同一次挥砍中，同一目标只扣一次血。</p>
+   <a class="related" id="axe-replay" href="#replay">半速看挥斧和地面爆发各扣多少血 ↑</a>
   </div>
   <figure class="trace">
    <svg viewBox="0 0 510 228" role="img" aria-label="从右前方到左前方的三个独立测试受击时刻分别为 0.531 秒、0.578 秒和 0.609 秒">
@@ -163,16 +168,16 @@
  </section>
  <section id="process" class="review">
   <div class="kicker">AI × UE5</div><h2>我怎样验证 AI 给出的方案</h2>
-  <div class="columns"><p>我把“玩家绕圈时，Boss 不要一路跟着跑”拆成两个问题。技能生效时，玩家还在攻击范围内吗？横移会不会被误判成绕圈？我用 ChatGPT 和 Codex 辅助梳理规则、编写测试，再到 UE 里检查选招和预测轨迹。</p>
+  <div class="columns"><p>我把“玩家绕圈时，Boss 不要一路跟着跑”拆成两个问题：技能生效时玩家是否仍在攻击范围内？直线横移会不会被误判成绕圈？我用 ChatGPT 和 Codex 辅助梳理规则、编写测试，再到 UE 里检查选招和预测轨迹。</p>
   <p>一次测试里，Boss 选了追击却没有移动。我保持 1,350 cm 距离不变，换方向做对照，发现原目标在导航边界外。等导航生成后改用场内目标，两次测试中 Boss 都在约 0.45 秒内靠近了约 103 cm。</p></div>
-  <details><summary>我的其他工作与团队分工</summary><p>我用行为树、黑板、感知与导航实现近战怪的巡逻、追击、攻击和脱战返家，联调 GAS 伤害结算，参与待机脚滑修复和音效筛选。队友负责角色与输入框架、美术、动作及特效等工作，实机画面呈现三人共同成果。</p></details>
+  <details><summary>我的其他工作与团队分工</summary><p>我用行为树、黑板、感知与导航实现近战怪的巡逻、追击、攻击和脱战返家，联调 GAS 伤害结算，参与步频与脚滑修复和音效筛选。队友负责角色与输入框架、美术、动作及特效等工作，实机画面呈现三人共同成果。</p></details>
  </section>
  </div>
 </main>
-<footer><div class="wrap"><div><strong>沈书鸿</strong>　杭州电子科技大学 · 软件工程</div><p>网易雷火课程实践 · 2026.12 开发版<br>实机录制来自开发版测试地图，机制图为示意。</p><a href="#top">回到顶部</a></div></footer>
+<footer><div class="wrap"><div><strong>沈书鸿</strong>　杭州电子科技大学 · 软件工程</div><p>网易雷火课程实践 · 2026.12 开发版<br>实机视频录自 Boss 测试房，调试截图取自早期白盒测试图，机制图为示意。</p><a href="#top">回到顶部</a></div></footer>
 <dialog aria-labelledby="shot-title">
  <div class="viewer-tools"><b id="shot-title"></b><button id="toggle-view"></button><button class="close" aria-label="关闭大图" autofocus>×</button></div>
  <div class="pan"><img alt="实机原图"></div><p></p>
 </dialog>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body></html>
