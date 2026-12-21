@@ -1,16 +1,16 @@
 const $ = s => document.querySelector(s);
 const frames = {
   range: [
-    "早期白盒调试截图：Boss 远距选择追击，青色连线指向玩家，右上角显示候选评分。",
-    "早期白盒测试图（开启调试面板）。玩家仍在射程外，四种攻击无法起手，Boss 选择追击，青线指向目标。"
+    "Boss 测试房调试实机：广角镜头下 Boss 与玩家同时入镜，青色连线指向玩家，右上角显示追击评分 0.59。",
+    "开启调试面板。距玩家约 1,190 cm，四种攻击超出射程，Boss 选择追击（0.59 分），青线指向玩家。"
   ],
   combat: [
-    "早期白盒调试截图：Boss 冲撞预警，红框标出冲撞范围，右上角显示候选动作评分。",
-    "早期白盒测试图（开启调试面板）。距玩家约 262 cm，冲撞 0.93 分，高于裂地 0.70 分与追击 0.49 分，红框为冲撞范围。"
+    "Boss 测试房调试实机：Boss 冲撞预警，红框标出冲撞范围，右上角显示候选动作评分。",
+    "开启调试面板。距玩家约 262 cm，冲撞 0.93 分，高于裂地 0.70 分与追击 0.49 分，红框为冲撞范围。"
   ],
   hidden: [
-    "早期白盒调试截图：冲撞后 Boss 举斧准备下劈，地面保留圆形调试标记。",
-    "早期白盒测试图（隐藏调试面板）。冲撞后玩家生命值从 140 降到 126，Boss 举斧准备下劈，地面保留命中区域调试标记。"
+    "Boss 测试房调试实机：隐藏调试面板，冲撞后 Boss 举斧准备下劈，地面保留圆形命中区域调试标记。",
+    "隐藏调试面板（F8）。冲撞后玩家生命值从 140 降到 126，Boss 举斧准备下劈（即将扣 34 点血），地面保留命中区域调试标记。"
   ]
 };
 function bind(attr, change){
@@ -40,9 +40,9 @@ function showFrame(detail){
   img.src=$('.shot img').src;
   img.alt=detail ? label+'局部放大' : $('.shot img').alt;
   // Read only the native viewport pixels. No new or reconstructed HUD labels.
-  const [x,y,w,h]=detail?(hp?[7,7,255,86]:[845,31,239,166]):[0,0,1084,562];
+  const [x,y,w,h]=detail?(hp?[10,12,353,120]:[1162,40,336,242]):[0,0,1498,788];
   frame.style.aspectRatio=w+'/'+h;
-  img.style.width=(1084/w*100)+'%';
+  img.style.width=(1498/w*100)+'%';
   img.style.left=(-x/w*100)+'%';
   img.style.top=(-y/h*100)+'%';
   $('dialog p').textContent=$('#caption').textContent;
@@ -53,22 +53,53 @@ $('#inspect').onclick=()=>showFrame(true);
 $('#toggle-view').onclick=()=>showFrame(!modal.classList.contains('detail'));
 $('.close').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal)modal.close()};
-const pack=$('#pack'), formation=$('#formation');
-const moments=[0,3.4,3.6];
-const packNotes=[$('#state').textContent,'脚本移除右侧的一只内圈怪，留下一个空位。','右侧外圈怪补入内圈，约 4.3 秒时进入攻击范围。左侧外圈怪继续等待。'];
-let step=-1;
+const pack=$('#pack'), formation=$('#formation'), packExternal=$('#pack-external'), stepGroup=$('.tactics .steps');
+const groupDemos={
+  pack:{
+    src:'media/pack.mp4',
+    poster:'media/pack.webp',
+    alt:'八只近战怪围攻，右侧外圈怪补位',
+    groupLabel:'跳转到补位阶段',
+    holdStep:1,
+    steps:[
+      [0,'0.0 s','初始围攻','8 只近战怪从四周靠近，6 只进入内圈，2 只在外圈等待。'],
+      [3.4,'3.4 s','右侧空位','脚本移除右侧的一只内圈怪，留下一个空位。'],
+      [3.6,'3.6 s','外圈补位','右侧外圈怪补入内圈，约 4.3 秒时进入攻击范围。左侧外圈怪继续等待。']
+    ]
+  },
+  rush:{
+    src:'media/rush.mp4',
+    poster:'media/rush.webp',
+    alt:'六只近战怪从右向左分两排冲锋，自主分流合围攻击',
+    groupLabel:'跳转到冲锋阶段',
+    holdStep:-1,
+    steps:[
+      [0,'0.0 s','两排冲锋','6 只近战怪分两排从右侧同时扑向玩家，共享站位系统实时分配绕行点位。'],
+      [1.13,'1.1 s','前排到位','第 34–40 帧（约 1.1–1.3 秒）前 3 只率先进入攻击范围，其余 3 只继续沿外侧分流绕位。'],
+      [3.8,'3.8 s','全员合围','第 66 / 80 / 114 帧后 3 只依次到位完成合围，约 4.4 秒第 6 只命中，六只均有实扣血记录。']
+    ]
+  }
+};
+let groupMode='pack', activeDemo=groupDemos.pack, step=-1, pendingPackSeek=null;
+function syncStepButtons(demo){
+  stepGroup.setAttribute('aria-label',demo.groupLabel);
+  document.querySelectorAll('[data-step]').forEach((b,i)=>{b.textContent=demo.steps[i][2]});
+}
 function showStep(n){
   if(step===n) return;
   step=n;
+  const [,timeLabel,,note]=activeDemo.steps[n];
   document.querySelectorAll('[data-step]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
-  $('#pack-time').textContent=moments[n].toFixed(1)+' s';
-  $('#state').textContent=packNotes[n];
-  $('#victim').setAttribute('opacity',n===0?1:0);
-  $('#arrived').setAttribute('opacity',n===2?1:0);
-  ['#vacant','#route'].forEach(id=>$(id).setAttribute('opacity',n===1?1:0));
-  $('#reserve').setAttribute('x',n===2?84:128);
-  $('#reserve').setAttribute('y',n===2?0:-43);
-  $('#reserve').setAttribute('color',n===2?'#f2bc76':'#a0adbb');
+  $('#pack-time').textContent=timeLabel;
+  $('#state').textContent=note;
+  if(activeDemo===groupDemos.pack){
+    $('#victim').setAttribute('opacity',n===0?1:0);
+    $('#arrived').setAttribute('opacity',n===2?1:0);
+    ['#vacant','#route'].forEach(id=>$(id).setAttribute('opacity',n===1?1:0));
+    $('#reserve').setAttribute('x',n===2?84:128);
+    $('#reserve').setAttribute('y',n===2?0:-43);
+    $('#reserve').setAttribute('color',n===2?'#f2bc76':'#a0adbb');
+  }
 }
 // Some hit events are only six frames apart. timeupdate alone can skip one.
 function followPlayback(video,render){
@@ -85,12 +116,23 @@ function followPlayback(video,render){
   video.addEventListener('pause',()=>{cancelAnimationFrame(request);update()});
   video.addEventListener('seeked',update);
 }
-function playPack(n){
-  if(!pack.readyState) pack.preload='auto';
-  pack.currentTime=moments[n];
+function applyPackSeek(n,demo){
+  pack.currentTime=demo.steps[n][0];
   // Hold the brief vacancy for inspection. Play continues via the native controls.
-  if(n===1){pack.pause();return}
+  if(n===demo.holdStep){pack.pause();return}
   pack.play().catch(()=>{}); // The native controls stay available if autoplay is blocked.
+}
+function playPack(n){
+  const demo=activeDemo;
+  if(pendingPackSeek){pack.removeEventListener('loadedmetadata',pendingPackSeek);pendingPackSeek=null}
+  if(pack.readyState<1){
+    pack.preload='auto';
+    pendingPackSeek=()=>{pendingPackSeek=null;applyPackSeek(n,demo)};
+    pack.addEventListener('loadedmetadata',pendingPackSeek,{once:true});
+    pack.load();
+    return;
+  }
+  applyPackSeek(n,demo);
 }
 function keepInView(element){
   const bounds=element.getBoundingClientRect();
@@ -104,14 +146,37 @@ bind('step',value=>{
   keepInView(pack.hidden?formation:pack);
 });
 bind('mode',mode=>{
-  pack.hidden=mode!=='video';
-  formation.toggleAttribute('hidden',!pack.hidden);
-  if(pack.hidden) pack.pause();
-  else playPack(step);
+  groupMode=mode;
+  const demo=mode==='rush'?groupDemos.rush:groupDemos.pack;
+  activeDemo=demo;
+  syncStepButtons(demo);
+  packExternal.href=demo.src;
+  const showVideo=mode!=='map';
+  pack.hidden=!showVideo;
+  formation.toggleAttribute('hidden',showVideo);
+  step=-1;
+  showStep(0);
+  if(!showVideo){
+    if(pendingPackSeek){pack.removeEventListener('loadedmetadata',pendingPackSeek);pendingPackSeek=null}
+    pack.pause();
+    return;
+  }
+  if(pack.getAttribute('src')!==demo.src){
+    pack.pause();
+    pack.poster=demo.poster;
+    pack.src=demo.src;
+    pack.setAttribute('aria-label',demo.alt);
+    pack.load();
+  }
+  playPack(0);
 });
 followPlayback(pack,time=>{
-  if(!pack.hidden) showStep(time>=moments[2]?2:time>=moments[1]?1:0);
+  if(!pack.hidden){
+    const s=activeDemo.steps;
+    showStep(time>=s[2][0]-0.01?2:time>=s[1][0]-0.01?1:0);
+  }
 });
+syncStepButtons(activeDemo);
 showStep(0);
 const links=[...document.querySelectorAll('nav a')];
 function updateNav(){

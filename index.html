@@ -6,7 +6,7 @@
 <title>沈书鸿 · SDC 战斗 AI 作品集</title>
 <meta name="description" content="沈书鸿在三人 UE5 俯视角搜打撤项目 SDC 中负责的 Boss 决策、群怪协同与近战判定。含 UE5 实机回放、分段慢放与开发复盘。">
 <link rel="preload" as="image" href="img/cover.webp" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body id="top">
 <svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
@@ -46,7 +46,7 @@
    <div class="chapters"><div class="cue-head"><b>关键时刻</b><span>玩家扣血</span></div>
     <div id="cues" role="group" aria-label="按时间回放关键动作"></div>
     <p id="reel-note">Boss 冲了 300 cm，没碰到玩家。下劈会单独检查落点，玩家仍在下劈范围内，扣了 34 点血。</p>
-    <a class="related" href="#group">看 8 只近战怪如何补位 ↓</a>
+    <a class="related" href="#group">看群怪如何补位与同向合围 ↓</a>
    </div>
   </div>
   <p class="reel-credit">两次测试都固定玩家位置，让 Boss 自主选招。点击时间点可回放，扣血数值取自对应场次的 UE 日志。角色框架、动作和特效由队友完成。</p>
@@ -63,9 +63,9 @@
   </div>
   <figure class="gallery" id="shots">
    <div class="switch" role="group" aria-label="选择实机画面"><button data-shot="range" aria-pressed="false">远距追击</button><button data-shot="combat" aria-pressed="true">冲撞预警</button><button data-shot="hidden" aria-pressed="false">下劈前摇</button></div>
-   <button class="shot" aria-label="放大查看完整实机画面" aria-haspopup="dialog"><img src="img/combat.webp" width="1084" height="562" alt="早期白盒调试截图：Boss 冲撞预警，红框标出冲撞范围，右上角显示候选动作评分。"></button>
-   <div class="shot-tools"><b>早期白盒调试图</b><button id="inspect" aria-haspopup="dialog">放大评分</button><button id="full" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#zoom"/></svg>查看全图</button></div>
-   <figcaption id="caption" aria-live="polite">早期白盒测试图（开启调试面板）。距玩家约 262 cm，冲撞 0.93 分，高于裂地 0.70 分与追击 0.49 分，红框为冲撞范围。</figcaption>
+   <button class="shot" aria-label="放大查看完整实机画面" aria-haspopup="dialog"><img src="img/combat.webp" width="1498" height="788" alt="Boss 测试房调试实机：Boss 冲撞预警，红框标出冲撞范围，右上角显示候选动作评分。"></button>
+   <div class="shot-tools"><b>Boss 测试房调试图</b><button id="inspect" aria-haspopup="dialog">放大评分</button><button id="full" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#zoom"/></svg>查看全图</button></div>
+   <figcaption id="caption" aria-live="polite">开启调试面板。距玩家约 262 cm，冲撞 0.93 分，高于裂地 0.70 分与追击 0.49 分，红框为冲撞范围。</figcaption>
   </figure>
   <div class="analysis">
    <div class="diagram">
@@ -117,7 +117,7 @@
    </ol>
   </div>
   <figure class="tactics">
-   <div class="switch" role="group" aria-label="选择群怪演示形式"><button data-mode="video" aria-pressed="true">UE5 实机</button><button data-mode="map" aria-pressed="false">站位示意图</button><a href="media/pack.mp4" target="_blank" rel="noopener">单独打开 ↗</a></div>
+   <div class="switch" role="group" aria-label="选择群怪演示形式"><button data-mode="pack" aria-pressed="true">八怪补位</button><button data-mode="rush" aria-pressed="false">同向冲锋</button><button data-mode="map" aria-pressed="false">站位示意图</button><a id="pack-external" href="media/pack.mp4" target="_blank" rel="noopener">单独打开 ↗</a></div>
    <video id="pack" playsinline muted controls preload="none" src="media/pack.mp4" poster="media/pack.webp" aria-label="八只近战怪围攻，右侧外圈怪补位" aria-describedby="pack-note"></video>
    <svg id="formation" hidden viewBox="0 0 520 315" role="img" aria-label="八怪围攻时六只在内圈，两只在外圈，出现空位后外圈补入一只">
     <defs>
@@ -141,8 +141,9 @@
    <div class="switch steps" role="group" aria-label="跳转到补位阶段"><button data-step="0" aria-pressed="true">初始围攻</button><button data-step="1" aria-pressed="false">右侧空位</button><button data-step="2" aria-pressed="false">外圈补位</button></div>
    <figcaption><b id="pack-time">0.0 s</b><span id="state" aria-live="polite">8 只近战怪从四周靠近，6 只进入内圈，2 只在外圈等待。</span></figcaption>
   </figure>
-  <details class="slotNotes"><summary>查看补位时间、选位公式与混编测试</summary>
-   <p id="pack-note">这段实机在 Boss 测试房单独生成 8 只近战怪。脚本在 3.4 秒时移除右侧的一只内圈怪。站位记录显示，右侧外圈怪约在 3.6 秒获得内圈位置。到 4.3 秒，行为树黑板显示它已进入攻击范围。左侧外圈怪留在原地。</p>
+  <details class="slotNotes"><summary>查看补位与冲锋时间、选位公式与混编测试</summary>
+   <p id="pack-note">八怪补位实机：在 Boss 测试房单独生成 8 只近战怪。脚本在 3.4 秒时移除右侧的一只内圈怪。站位记录显示，右侧外圈怪约在 3.6 秒获得内圈位置。到 4.3 秒，行为树黑板显示它已进入攻击范围。左侧外圈怪留在原地。</p>
+   <p>同向冲锋实机：在 Boss 测试房右侧分两排生成 6 只近战怪同向冲向玩家（210 帧、7 秒、30 帧/秒）。6 只首次进入攻击范围分别为第 34、34、40、66、80、114 帧（约 1.1–3.8 秒），不排队堵路；约 4.4 秒最后一只命中，六只均有实扣血记录。</p>
    <div class="formula"><span>站位代价 = 移动距离</span> <span>+ 18 × 接近方向偏角</span> <span>+ 12 × 原站位偏角</span></div>
    <p>距离用厘米，角度用弧度。没有原站位时省略最后一项。每轮选代价最低的有效位置，减少怪物为了换位而从玩家身后绕行。</p>
    <p>一次混编测试中，队友的旧位置和新目标点同时占位，导致内圈没满就有怪退到外圈。我改成每只队友只取一个参考点。修正后，4 只哥布林和 1 只狼人跟随玩家走过 5 个点位，5.2 秒内始终保持 5 只在内圈。</p>
@@ -174,10 +175,10 @@
  </section>
  </div>
 </main>
-<footer><div class="wrap"><div><strong>沈书鸿</strong>　杭州电子科技大学 · 软件工程</div><p>网易雷火课程实践 · 2026.12 开发版<br>实机视频录自 Boss 测试房，调试截图取自早期白盒测试图，机制图为示意。</p><a href="#top">回到顶部</a></div></footer>
+<footer><div class="wrap"><div><strong>沈书鸿</strong>　杭州电子科技大学 · 软件工程</div><p>网易雷火课程实践 · 2026.12 开发版<br>实机视频与调试截图均录自 Boss 测试房，机制图为示意。</p><a href="#top">回到顶部</a></div></footer>
 <dialog aria-labelledby="shot-title">
  <div class="viewer-tools"><b id="shot-title"></b><button id="toggle-view"></button><button class="close" aria-label="关闭大图" autofocus>×</button></div>
  <div class="pan"><img alt="实机原图"></div><p></p>
 </dialog>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body></html>
