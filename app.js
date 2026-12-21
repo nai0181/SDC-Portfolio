@@ -59,6 +59,7 @@ const groupDemos={
     src:'media/pack.mp4',
     poster:'media/pack.webp',
     alt:'八只近战怪围攻，右侧外圈怪补位',
+    desc:'pack-note',
     groupLabel:'跳转到补位阶段',
     holdStep:1,
     steps:[
@@ -68,9 +69,10 @@ const groupDemos={
     ]
   },
   rush:{
-    src:'media/rush.mp4',
+    src:'media/rush.mp4?v=61',
     poster:'media/rush.webp',
     alt:'六只近战怪从右向左分两排冲锋，自主分流合围攻击',
+    desc:'rush-note',
     groupLabel:'跳转到冲锋阶段',
     holdStep:-1,
     steps:[
@@ -168,6 +170,7 @@ bind('mode',mode=>{
     pack.setAttribute('aria-label',demo.alt);
     pack.load();
   }
+  pack.setAttribute('aria-describedby',demo.desc);
   playPack(0);
 });
 followPlayback(pack,time=>{
