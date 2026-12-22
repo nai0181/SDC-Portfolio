@@ -94,9 +94,9 @@ const groupDemos = {
     groupLabel: '跳转到冲锋阶段',
     holdStep: -1,
     steps: [
-      [0, '0.0 s', '两排起跑', '独立测试版中，6 只近战怪同侧分两排起跑，玩家站立不动，起点与机位与优化前一致。'],
-      [1.13, '1.13 s', '前排到位', '第 34–40 帧（约 1.13–1.33 秒）前排 3 只进入攻击范围，后排改走两侧短路线，在转折处复判直达。'],
-      [2.27, '2.27 s', '全员合围', '第 60 / 66 / 68 帧后排 3 只依次进入攻击范围（最晚 2.27 秒，优化前 3.80 秒），约 2.8 秒内 6 只均打出首次伤害并留有实扣血记录。']
+      [0, '0.0 s', '两排起跑', '独立测试版中，6 只近战怪同侧分两排起跑，玩家站立不动，使用同侧两排起点。'],
+      [1.13, '1.13 s', '前排到位', '第 34–40 帧（约 1.13–1.33 秒）前排 3 只进入攻击范围，后排从两侧分流，在转折处确认可否直达攻击位。'],
+      [2.27, '2.27 s', '全员合围', '第 60 / 66 / 68 帧后排 3 只依次进入攻击范围（最晚 2.27 秒），约 2.8 秒内 6 只均打出首次伤害并留有实扣血记录。']
     ]
   },
   pack: {
@@ -202,21 +202,39 @@ showStep(0);
 // ---- 02 Hit Detection Reel ----
 const reel = $('#clip'), playCover = $('#start-clip'), speed = $('#speed');
 const takes = {
-  duel: {
-    alt: '侧面实机，Boss 裂地、冲撞和下劈',
-    marks: [[0, '裂地前摇'], [2.4, '裂隙命中', 30], [4.13, '二次爆发', 50], [4.73, '冲撞预警'], [6.07, '冲撞落空', 0], [6.73, '下劈命中', 34]],
-    note: $('#reel-note').textContent
+  charge: {
+    file: 'cleave', start: 0, end: 1.4,
+    poster: 'media/cleave.webp',
+    alt: 'Boss 冲撞预警与撞击命中',
+    marks: [[0, '冲撞预警'], [1.33, '撞击命中', 14]],
+    note: '冲撞单独展示：预警、位移接近、撞击命中（14 点实际扣血）。不包含其他招式。'
   },
-  cleave: {
-    alt: '近距离实机，Boss 冲撞命中，再下劈、挥斧，落点随后爆发',
-    marks: [[0, '冲撞预警'], [1.33, '冲撞命中', 14], [2.13, '下劈命中', 34], [3.33, '挥斧前摇'], [3.93, '斧刃命中', 54], [4.13, '落点爆发', 34]],
-    note: 'Boss 前进 190 cm 就撞到了玩家。最后两次扣血只隔约 0.2 秒，斧刃扫过扣 54 点，下劈留下的火坑爆发又扣 34 点。'
+  slam: {
+    file: 'duel', start: 0, end: 4.53,
+    poster: 'media/duel.webp',
+    alt: '双向裂地前摇、裂隙与二次爆发',
+    marks: [[0, '裂地前摇'], [2.4, '裂隙命中', 30], [4.13, '二次爆发', 50]],
+    note: '裂地单独展示：裂缝沿长条区域扩散，后续二次爆发。下一招冲撞不在此片段中。'
+  },
+  axe: {
+    file: 'cleave', start: 3.25, end: 4.1,
+    alt: '近身战斧挥砍前摇与命中',
+    marks: [[3.33, '挥斧前摇'], [3.93, '斧刃命中', 54]],
+    note: '挥斧单独展示：从扇形预警到武器扫掠判伤，54 点实际扣血；截取至其他技能残留伤害爆发前。'
+  },
+  cleaveAction: {
+    file: 'cleave', start: 1.43, end: 3.12,
+    alt: '下劈动作与落点命中',
+    marks: [[1.43, '下劈动作'], [2.13, '落点命中', 34]],
+    note: '下劈单独展示：落点判定独立结算 34 点实际扣血。此片段不包含前面的冲撞，也不包含后续挥斧。'
   }
 };
-let take = 'duel', half = false, pendingReelSeek = null;
+let take = 'charge', half = false, pendingReelSeek = null;
+const sourceFor = demo => 'media/' + demo.file + '.mp4#t=' + demo.start + ',' + demo.end;
 
 function applyReelPlay(time) {
-  if (time !== undefined) reel.currentTime = time;
+  const demo = takes[take];
+  reel.currentTime = Math.min(demo.end - 1/30, Math.max(demo.start, time ?? demo.start));
   reel.playbackRate = half ? 0.5 : 1;
   const attempt = reel.play();
   if (attempt) attempt.catch(err => {
@@ -251,26 +269,27 @@ function makeCues() {
     const btn = document.createElement('button');
     btn.className = 'cue';
     const label = document.createElement('span');
-    label.textContent = t.toFixed(2) + 's';
+    label.textContent = (t - takes[take].start).toFixed(2) + 's';
     const value = document.createElement('b');
     value.textContent = damage === undefined ? '—' : damage ? '−' + damage : '0';
     btn.append(label, document.createTextNode(action), value);
-    btn.setAttribute('aria-label', t + ' 秒，' + action + (damage === undefined ? '' : '，扣血 ' + damage + ' 点'));
+    btn.setAttribute('aria-label', (t - takes[take].start).toFixed(2) + ' 秒，' + action + (damage === undefined ? '' : '，扣血 ' + damage + ' 点'));
     btn.onclick = () => { keepInView(reel); playAt(t); };
     return btn;
   });
   $('#cues').replaceChildren(...nodes);
   $('#reel-note').textContent = takes[take].note;
-  highlightCue(0);
+  highlightCue(takes[take].start);
 }
 
-function selectClip(key, time = 0) {
+function selectClip(key, time = takes[key].start) {
   if (take !== key) {
     take = key;
     reel.pause();
     document.querySelectorAll('[data-clip]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.clip === take)));
-    reel.poster = 'media/' + key + '.webp';
-    reel.src = 'media/' + key + '.mp4';
+    if (takes[key].poster) reel.poster = takes[key].poster;
+    else reel.removeAttribute('poster');
+    reel.src = sourceFor(takes[key]);
     reel.setAttribute('aria-label', takes[key].alt);
     $('#external').href = reel.src;
     makeCues();
@@ -279,6 +298,14 @@ function selectClip(key, time = 0) {
 }
 
 bind('clip', key => selectClip(key));
+document.querySelectorAll('[data-skill-clip]').forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    setSpeed(false);
+    selectClip(link.dataset.skillClip);
+    reel.scrollIntoView({block:'center', behavior:'smooth'});
+  });
+});
 
 function syncSpeed() {
   half = reel.playbackRate === 0.5;
@@ -295,7 +322,31 @@ speed.onclick = () => setSpeed(!half);
 reel.addEventListener('ratechange', syncSpeed);
 reel.addEventListener('play', () => pack.pause());
 pack.addEventListener('play', () => reel.pause());
-followPlayback(reel, highlightCue);
+function enforceSkillBounds(time) {
+  const demo = takes[take];
+  if (time < demo.start - 0.015) {
+    reel.currentTime = demo.start;
+    return;
+  }
+  if (time >= demo.end - 0.008) {
+    reel.pause();
+    if (time > demo.end + 0.015) reel.currentTime = demo.end - 1/30;
+    highlightCue(demo.end);
+    playCover.hidden = false;
+    return;
+  }
+  highlightCue(time);
+}
+reel.addEventListener('seeking', () => {
+  const demo = takes[take];
+  if (reel.currentTime < demo.start - 0.015) reel.currentTime = demo.start;
+  if (reel.currentTime > demo.end + 0.015) { reel.pause(); reel.currentTime = demo.end - 1/30; }
+});
+reel.addEventListener('play', () => {
+  const demo = takes[take];
+  if (reel.currentTime >= demo.end - 0.045 || reel.currentTime < demo.start - 0.015) reel.currentTime = demo.start;
+});
+followPlayback(reel, enforceSkillBounds);
 reel.addEventListener('play', () => { playCover.hidden = true; });
 reel.addEventListener('ended', () => { playCover.hidden = false; });
 reel.addEventListener('error', () => {
@@ -303,12 +354,12 @@ reel.addEventListener('error', () => {
   $('#reel-note').textContent = '视频加载失败，可点「单独打开」或查看下方示意。';
 });
 playCover.hidden = false;
-playCover.onclick = () => playAt(0);
-$('#play-reel').onclick = () => { setSpeed(false); selectClip('duel'); };
+playCover.onclick = () => playAt(takes[take].start);
+$('#play-reel').onclick = () => { setSpeed(false); selectClip('charge'); };
 $('#axe-replay').onclick = e => {
   e.preventDefault();
   setSpeed(true);
-  selectClip('cleave', 3.33);
+  selectClip('axe', 3.33);
   reel.scrollIntoView({ block: 'center', behavior: 'smooth' });
 };
 makeCues();

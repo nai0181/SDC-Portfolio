@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0d1013"><meta name="robots" content="noindex,nofollow">
 <title>沈书鸿 · SDC 战斗 AI 作品集</title>
-<meta name="description" content="沈书鸿在三人 UE5 俯视角搜打撤项目 SDC 中负责的敌人战斗 AI：Boss 选招决策、近战命中判定与群怪协同围攻。">
+<meta name="description" content="沈书鸿在五人 UE5 俯视角搜打撤项目 SDC 中负责的敌人战斗 AI：Boss 选招决策、近战命中判定与群怪协同围攻。">
 <link rel="preload" as="image" href="img/cover.webp" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=72">
+<link rel="stylesheet" href="style.css?v=74">
 </head>
 <body id="top">
 <svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
@@ -15,7 +15,7 @@
 </svg>
 <header><div class="wrap nav">
  <a class="brand" href="#top"><svg><use href="#crest"/></svg>沈书鸿<span>战斗 AI 作品集</span></a>
- <nav aria-label="作品内容"><a href="#boss">Boss 选招</a><a href="#replay">命中判定</a><a href="#group">群怪协同</a><a href="#process">复盘分工</a></nav>
+ <nav aria-label="作品内容"><a href="#boss">Boss 选招</a><a href="#replay">技能设计</a><a href="#group">群怪协同</a><a href="#process">复盘分工</a></nav>
  <span class="status">开发中</span>
 </div></header>
 
@@ -23,9 +23,9 @@
  <section class="hero" aria-label="项目介绍">
   <div class="wrap hero-inner">
    <div class="intro">
-    <div class="hero-meta">三人 UE5 俯视角搜打撤 · C++ / 蓝图</div>
+    <div class="hero-meta">五人 UE5 俯视角搜打撤 · C++ / 蓝图</div>
     <h1><strong>SDC</strong>战斗 AI 设计与实现</h1>
-    <p>我是沈书鸿。三人团队里，<b>我负责敌人的战斗 AI</b>，从 <b>Boss 选招</b>、<b>近战判伤</b>到<b>多只怪物协同围攻</b>。</p>
+    <p>我是沈书鸿。五人团队里，<b>我负责敌人的战斗 AI</b>，从 <b>Boss 选招</b>、<b>近战判伤</b>到<b>多只怪物协同围攻</b>。</p>
     <div class="hero-actions">
      <a class="cta" href="#replay" id="play-reel"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M4 2 18 10 4 18Z"/></svg>直接看实机回放</a>
      <a class="jump" href="#boss">从 01 Boss 选招看起 <span aria-hidden="true">↓</span></a>
@@ -33,8 +33,8 @@
    </div>
    <nav class="roadmap" aria-label="三个核心问题">
     <a href="#boss"><b>01</b><div><strong>该追还是该打，Boss 怎么选？</strong><span>实机评分 · 绕圈轨迹预测</span></div></a>
-    <a href="#replay"><b>02</b><div><strong>冲撞落空，下劈为何命中？</strong><span>双场录像 · 三招判定 · 挥斧扫掠</span></div></a>
-    <a href="#group"><b>03</b><div><strong>前排堵住了路，后排怎么补上？</strong><span>同向冲锋对照 · 八怪补位</span></div></a>
+    <a href="#replay"><b>02</b><div><strong>每一招如何改变玩家走位？</strong><span>技能定位 · 评分依据 · 实机连段</span></div></a>
+    <a href="#group"><b>03</b><div><strong>多只近战怪如何协同围攻？</strong><span>分流合围 · 动态补位</span></div></a>
    </nav>
   </div>
   <small>AI 生成封面插画</small>
@@ -102,7 +102,7 @@
       <li><b>置信度融合预测</b>用转向一致性、半径与角速度的稳定度估算绕圈置信度：越稳定越信任圆周预测，直线横移时仍以直线预测为主。</li>
       <li><b>单变量验证</b>在 143–190 cm 逐厘米测试 48 组绕圈选招，全部由追击转为挥斧；160 cm 处战斧评分从 0.10 升至 0.89。</li>
      </ol>
-     <a class="related" href="#replay">选好招之后，看实机怎么判命中 ↓</a>
+     <a class="related" href="#replay">看各个技能的设计目标与实机表现 ↓</a>
     </div>
    </div>
 
@@ -118,34 +118,75 @@
   <!-- ================= 02 冲撞落空，下劈为何命中 ================= -->
   <section id="replay" class="case-block" aria-labelledby="replay-title">
    <div class="case-head">
-    <div class="kicker">02 · HIT DETECTION</div>
-    <h2 id="replay-title">冲撞落空，下劈为何命中？</h2>
-    <p>冲撞只检查沿途有没有撞到玩家。下劈会再检查一次落点，所以即使躲过冲撞，留在落点里仍会受伤。</p>
+    <div class="kicker">02 · SKILL DESIGN &amp; COMBAT</div>
+    <h2 id="replay-title">用不同技能回应不同走位</h2>
+    <p>战斧压制贴身绕圈，裂地限制沿攻击方向持续拉扯，冲撞缩短双方距离。Utility AI 结合玩家相对位置、近期运动方向、技能范围和命中收益，实时选出合适的动作，而不是按固定顺序放招。</p>
    </div>
 
-   <div class="reel-head">
-    <p class="reel-sub">两次实录，玩家站定，Boss 自主选招</p>
-    <div class="switch" role="group" aria-label="按初始距离选择测试片段"><button data-clip="duel" aria-pressed="true">600 cm · 冲撞落空</button><button data-clip="cleave" aria-pressed="false">330 cm · 冲撞命中</button></div>
+   <div class="skill-guide" aria-label="Boss 技能的设计重点与评分依据">
+    <article>
+     <div class="skill-heading"><span>01 · CLOSE RANGE</span><h3>挥斧 · 压制贴身绕圈</h3></div>
+     <svg viewBox="0 0 260 128" role="img" aria-label="Boss 前方扇形范围，玩家在近距离横向绕圈">
+      <path d="M77 15 A49 49 0 0 1 77 113Z" fill="#d9ab6a2d" stroke="#deb77d" stroke-dasharray="4 3"/>
+      <path d="M112 93 A45 45 0 0 0 113 36" fill="none" stroke="#8fe7df" stroke-width="2.5"/><path d="M113 36l1 10 9-4" fill="none" stroke="#8fe7df" stroke-width="2"/>
+      <circle cx="77" cy="64" r="16" fill="#1e2930" stroke="#deb77d"/><text x="77" y="68" text-anchor="middle" fill="#f4d7a2" font-size="11">BOSS</text><circle cx="112" cy="93" r="5" fill="#8fe7df"/>
+      <text x="149" y="52" font-size="12" fill="#e8c48f">前方扇形</text><text x="149" y="74" font-size="12" fill="#8fe7df">贴身横向绕圈</text>
+     </svg>
+     <p><b>体验目的：</b>阻止玩家一直贴身绕圈输出，迫使其拉开距离或避开挥砍方向。</p>
+     <p><b>评分信号：</b>持续绕圈时，结合半径和角速度预测挥砍落点；如果仍落在战斧扇形内，命中收益和评分提高。单纯横移离开扇形不等同于绕圈。</p><p class="score-evidence"><b>实测：</b>160 cm、250 cm/s 绕圈条件下，挥斧得分 0.89；详见上方选招验证。</p>
+     <a class="skill-jump" href="#combat-footage" data-skill-clip="axe">观看挥斧片段 ↗</a>
+    </article>
+    <article>
+     <div class="skill-heading"><span>02 · AREA DENIAL</span><h3>裂地 · 直线封锁与走位压力</h3></div>
+     <svg viewBox="0 0 260 128" role="img" aria-label="裂地沿 Boss 前后方向扩散，玩家可横向离开条带">
+      <rect x="11" y="43" width="238" height="42" rx="3" fill="#d9ab6a25" stroke="#deb77d" stroke-dasharray="4 3"/>
+      <path d="M105 64H27m0 0 9-6m-9 6 9 6M155 64h78m0 0-9-6m9 6-9 6" stroke="#deb77d" stroke-width="2" fill="none"/>
+      <circle cx="130" cy="64" r="16" fill="#1e2930" stroke="#deb77d"/><text x="130" y="68" text-anchor="middle" fill="#f4d7a2" font-size="11">BOSS</text>
+      <circle cx="203" cy="64" r="5" fill="#8fe7df"/><path d="M203 57V20m0 0-5 8m5-8 5 8" stroke="#8fe7df" stroke-width="2" fill="none"/>
+      <text x="17" y="32" fill="#deb77d" font-size="12">纵向扩散</text><text x="160" y="112" fill="#8fe7df" font-size="12">横向脱离</text>
+     </svg>
+     <p><b>体验目的：</b>沿裂缝方向拉长危险区域，限制直线后撤、站桩输出；横向离开条带是有效反制。</p>
+     <p><b>评分信号：</b>预测玩家在裂缝逐步扩散与后续二次爆发时是否仍在覆盖区。纵向拉扯且预计仍会被覆盖时评分更有优势；快速横移出界会降低预测命中收益。</p><p class="score-evidence"><b>评分证据：</b>上方 262 cm 实机面板中裂地 0.70；不同方向的逐项评分尚未录制。</p>
+     <a class="skill-jump" href="#combat-footage" data-skill-clip="slam">观看裂地两段片段 ↗</a>
+    </article>
+    <article>
+     <div class="skill-heading"><span>03 · GAP CLOSING</span><h3>冲撞 · 追上后撤玩家</h3></div>
+     <svg viewBox="0 0 260 128" role="img" aria-label="Boss 沿直线冲撞，玩家沿相同方向后退">
+      <rect x="43" y="45" width="140" height="38" rx="3" fill="#d9ab6a28" stroke="#deb77d" stroke-dasharray="4 3"/>
+      <circle cx="43" cy="64" r="16" fill="#1e2930" stroke="#deb77d"/><text x="43" y="68" text-anchor="middle" fill="#f4d7a2" font-size="11">BOSS</text>
+      <path d="M65 64h106m0 0-9-6m9 6-9 6" stroke="#deb77d" stroke-width="2" fill="none"/>
+      <circle cx="216" cy="64" r="5" fill="#8fe7df"/><path d="M223 64h21m0 0-7-5m7 5-7 5" fill="none" stroke="#8fe7df" stroke-width="2"/>
+      <text x="66" y="32" fill="#deb77d" font-size="12">直线接近</text><text x="153" y="115" fill="#8fe7df" font-size="12">直线后撤</text>
+     </svg>
+     <p><b>体验目的：</b>惩罚中距直线拉扯，冲撞接近并造成控制；玩家可横向离开冲撞通道来规避。</p>
+     <p><b>评分信号：</b>预测玩家是否仍在冲撞可达通道，预计能沿通道接近并命中时，位移和控制收益使冲撞评分更有优势。目标距离过远或横向脱离通道时，命中机会降低；追击仍是候选。</p><p class="score-evidence"><b>实测：</b>上方 262 cm 实机面板中冲撞 0.93，高于裂地与追击，最终选中。</p>
+     <a class="skill-jump" href="#combat-footage" data-skill-clip="charge">观看独立冲撞片段 ↗</a>
+    </article>
+   </div>
+   <p class="skill-context">图为设计示意，横向 / 纵向指相对 Boss 当前攻击方向，不是屏幕固定方向。每招的评分依据是预测覆盖和收益，不是仅凭方向直接加固定分；普攻与追击用于近身补充和接近。下方按技能截取实际录像，各段为单独的动作展示。录像中的玩家站定，并非各类走位的动态评分实测；已测评分看上方调试面板与绕圈实验。</p>
+   <div class="reel-head" id="combat-footage">
+    <p class="reel-sub">独立动作片段 · 点击技能查看起手与命中</p>
+    <div class="switch skill-tabs" role="group" aria-label="选择独立技能实机片段"><button data-clip="charge" aria-pressed="true">冲撞</button><button data-clip="slam" aria-pressed="false">裂地</button><button data-clip="axe" aria-pressed="false">挥斧</button><button data-clip="cleaveAction" aria-pressed="false">下劈动作</button></div>
    </div>
    <div class="reel-layout">
     <figure class="player">
      <div class="stage">
-      <video id="clip" playsinline muted controls preload="none" poster="media/duel.webp" src="media/duel.mp4" aria-label="侧面实机，Boss 裂地、冲撞和下劈" aria-describedby="reel-note">请使用下方链接打开实机视频。</video>
+      <video id="clip" playsinline muted controls preload="none" poster="media/cleave.webp" src="media/cleave.mp4#t=0,1.4" aria-label="Boss 冲撞预警与撞击命中" aria-describedby="reel-note">请使用下方链接打开实机视频。</video>
       <button id="start-clip" aria-label="播放当前片段" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z" fill="currentColor"/></svg></button>
      </div>
-     <figcaption class="clipbar"><span>UE 5.6.1 · Boss 测试房 · 30 fps · 无声</span><div><button id="speed" aria-pressed="false" title="切换正常速度和半速">0.5× 慢放</button><a id="external" href="media/duel.mp4" target="_blank" rel="noopener">单独打开 ↗</a></div></figcaption>
-     <noscript><a href="media/cleave.mp4">观看 330 cm 对照测试</a></noscript>
+     <figcaption class="clipbar"><span>UE 5.6.1 · Boss 测试房 · 30 fps · 无声</span><div><button id="speed" aria-pressed="false" title="切换正常速度和半速">0.5× 慢放</button><a id="external" href="media/cleave.mp4#t=0,1.4" target="_blank" rel="noopener">单独打开 ↗</a></div></figcaption>
+     <noscript><a href="media/duel.mp4#t=0,4.53">观看裂地片段</a></noscript>
     </figure>
     <div class="chapters">
      <div class="cue-head"><b>关键时刻</b><span>玩家扣血</span></div>
      <div id="cues" role="group" aria-label="按时间回放关键动作"></div>
-     <p id="reel-note">Boss 冲了 300 cm，没碰到玩家。下劈会单独检查落点，玩家仍在下劈范围内，扣了 34 点血。</p>
+     <p id="reel-note">冲撞单独展示：预警、位移接近、撞击命中（14 点实际扣血）。片段在下一个动作开始前结束。</p>
     </div>
    </div>
 
-   <div class="hit-rules" aria-label="三招各自的判定方式">
-    <article><b>冲撞</b><p>沿预警通道前冲判碰，没撞到就是 0 伤，撞中即刻结算。</p></article>
-    <article><b>下劈</b><p>单独检查落点圆域；即使冲撞落空，人仍在落点里照样受伤，火坑随后独立爆发。</p></article>
+   <div class="hit-rules" aria-label="连段和武器各自的伤害判定">
+    <article><b>冲撞</b><p>沿预警通道移动，碰到目标才结算冲撞伤害与控制。</p></article>
+    <article><b>下劈</b><p>单独展示落点范围与命中，后续火坑爆发独立结算。此处仅说明动作判定，不作为独立评分实测。</p></article>
     <article><b>挥斧</b><p>绑定动画通知窗口，随斧身与斧刃逐帧扫掠，同一目标单次挥砍只扣一次血。</p></article>
    </div>
 
@@ -157,7 +198,7 @@
       <li><b>动画通知逐帧扫掠</b>把判定窗口绑到动画通知，逐帧追踪斧身与斧刃，在前后两帧之间做扫掠检测。</li>
       <li><b>方位顺序受击</b>不同方位的目标按斧刃经过的顺序依次结算，同一目标单次挥砍只扣一次血。</li>
      </ol>
-     <a class="related" id="axe-replay" href="#replay">半速回看 330 cm 场次挥斧与火坑爆发 ↑</a>
+     <a class="related" id="axe-replay" href="#replay">半速回看挥斧片段 ↑</a>
     </div>
     <figure class="trace">
      <svg viewBox="0 0 510 228" role="img" aria-label="从右前方到左前方的三个独立测试受击时刻分别为 0.531 秒、0.578 秒和 0.609 秒">
@@ -173,8 +214,8 @@
    </div>
 
    <details class="fold">
-    <summary>查看录像条件、日志来源与挥斧对照</summary>
-    <p>两次 Boss 录像均固定玩家站位，让 Boss 自主选招，时间点取自对应录像第一帧，扣血数值来自同场次 UE 日志。角色框架、动作与特效由队友完成。</p>
+    <summary>查看录像条件与命中范围验证</summary>
+    <p>各动作片段截取自两次固定玩家站位的自主选招实录，按动作时间区间分开播放。扣血来自同场次 UE 日志。录像只验证动作执行和伤害结算，不代表不同走位下的评分实测。角色框架、动作与特效由队友完成。</p>
     <p>挥斧扫掠测试在正前方 280 cm 额外放置对照目标，整次挥砍中未受伤，验证范围与视觉斧刃一致。</p>
    </details>
   </section>
@@ -183,8 +224,8 @@
   <section id="group" class="case-block" aria-labelledby="group-title">
    <div class="case-head">
     <div class="kicker">03 · GROUP COORDINATION</div>
-    <h2 id="group-title">前排堵住了路，后排怎么补上？</h2>
-    <p>六只近战怪从同一侧冲过来。前排已经开打了，后排却有一只还在绕大圈。它能不能更早找到空位？</p>
+    <h2 id="group-title">分流合围与动态补位</h2>
+    <p>近战怪物围绕同一个玩家分配攻击位置，从两侧分流接近；内圈出现空位时，外圈怪物自动补入，形成连续的群战压力。</p>
    </div>
 
    <div class="case group-grid">
@@ -211,36 +252,32 @@
       <g fill="#bdc5cb" font-size="15"><path d="M158 112H100l-12-13M342 209h73l13 13" stroke="#828d93" fill="none"/><text x="26" y="101">外圈警戒</text><text x="430" y="228">内圈攻击</text><text x="260" y="203" text-anchor="middle" fill="#97e3e5">玩家</text></g>
      </svg>
      <div class="switch steps" role="group" aria-label="跳转到冲锋阶段"><button data-step="0" aria-pressed="true">两排起跑</button><button data-step="1" aria-pressed="false">前排到位</button><button data-step="2" aria-pressed="false">全员合围</button></div>
-     <figcaption><b id="pack-time">0.0 s</b><span id="state" aria-live="polite">独立测试版中，6 只近战怪同侧分两排起跑，玩家站立不动，起点与机位与优化前一致。</span></figcaption>
+     <figcaption><b id="pack-time">0.0 s</b><span id="state" aria-live="polite">独立测试版中，6 只近战怪同侧分两排起跑，玩家站立不动，使用同侧两排起点。</span></figcaption>
     </figure>
     <div class="copy">
-     <div class="rush-compare" aria-label="同向冲锋前后对照数据">
-      <div class="compare-top">
-       <span>独立测试版对照 · 玩家不动 / 同起点同机位</span>
-       <a id="rush-before" class="before-link" href="media/rush.mp4?v=61" target="_blank" rel="noopener">看优化前实录 ↗</a>
-      </div>
+     <div class="rush-compare" aria-label="独立测试版同向冲锋表现">
+      <div class="compare-top"><span>独立测试版 · 六只近战怪同向接近固定玩家</span></div>
       <dl class="compare-metrics">
-       <div><dt>同一只后排怪的路程</dt><dd><s>约 11.36 m</s> → <strong>约 5.85 m</strong></dd></div>
-       <div><dt>最后一只进入范围</dt><dd><s>3.80 s</s> → <strong>2.27 s</strong></dd></div>
-       <div><dt>首次伤害命中</dt><dd><strong>最晚约 2.8 s</strong>（6 只均实扣血）</dd></div>
+       <div><dt>全员进入攻击范围</dt><dd><strong>约 2.27 s</strong></dd></div>
+       <div><dt>全员首次伤害命中</dt><dd><strong>约 2.8 s</strong></dd></div>
       </dl>
      </div>
      <ol class="beats">
-      <li><b>绕远原因</b>旧版按小怪与玩家的距离确定绕行半径，前排让开后，它还在沿原来的弧线跑，结果绕了约 11.36 m 才进攻击范围。</li>
-      <li><b>改用近路与留位</b>测试版先看两侧有没有近路，每到一个拐点再看能否直达自己的攻击位。停下前还要给相邻队友留够空间。</li>
-      <li><b>内圈补位</b>内圈最多容纳 6 只；出现空位时先为外圈怪匹配站位，再让离目标点最近的一只补入，减少横穿人群。</li>
+      <li><b>分配战斗站位</b>围绕玩家建立攻击槽位，筛选可达位置并保持相邻怪物的站位空间。</li>
+      <li><b>分流靠近</b>同侧来敌从两侧接近，在转折点复核是否可以直达各自攻击位。</li>
+      <li><b>动态补位</b>内圈最多 6 只；有空位时为可达的外圈怪匹配位置，再由离目标位置最近的一只补入。</li>
      </ol>
-     <p class="scope-note">注：以上为固定玩家单场对照，换队形仍可能绕远；本次绕行试验由 Codex 辅助实现并在独立副本验证，未合入主工程。</p>
+     <p class="scope-note">同向冲锋录像来自独立测试副本，尚未合入主工程；八怪补位展示已验证的动态站位机制。以上是特定场景的实测表现，不代表所有队形与移动目标均达到同样耗时。</p>
     </div>
    </div>
 
    <details class="fold slotNotes">
-    <summary>查看采样细节、八怪补位记录与选位公式</summary>
-    <p id="rush-note">同向冲锋实机（独立测试版，210 帧、7 秒、30 fps）：玩家不动，6 只近战怪同侧两排起跑，起点与机位与优化前一致。按每 2 帧采样位置估算，同一只后排怪路程由约 11.36 m 缩短至约 5.85 m；6 只怪首次进入攻击范围的帧号按怪物编号记录，依次为第 34 / 34 / 40 / 68 / 60 / 66 帧（约 1.13–2.27 秒，优化前最晚 3.80 秒）。进入范围与命中分开统计：测试版最晚约 2.8 秒打出首次伤害，6 只均有实扣血记录。</p>
+    <summary>查看群战验证记录与选位公式</summary>
+    <p id="rush-note">同向冲锋实机（独立测试版，210 帧、7 秒、30 fps）：固定玩家，6 只近战怪同侧两排起跑。6 只怪首次进入攻击范围的帧号依次为第 34 / 34 / 40 / 68 / 60 / 66 帧（约 1.13–2.27 秒）。测试中最晚约 2.8 秒打出首次伤害，6 只均有实扣血记录。</p>
     <p id="pack-note">八怪补位实机：在 Boss 测试房单独生成 8 只近战怪。脚本在 3.4 秒时移除右侧的一只内圈怪。站位记录显示，右侧外圈怪约在 3.6 秒获得内圈位置。到 4.3 秒，行为树黑板显示它已进入攻击范围。左侧外圈怪留在原地。</p>
     <div class="formula"><span>站位代价 = 移动距离</span> <span>+ 18 × 接近方向偏角</span> <span>+ 12 × 原站位偏角</span></div>
     <p>距离用厘米，角度用弧度；没有原站位时省略最后一项。每轮取总代价最低的有效点位。</p>
-    <p>混编测试中，曾出现队友旧位置和新目标点同时占位，导致内圈未满就有人退到外圈。改成每只队友只占一个参考点后，4 只哥布林与 1 只狼人跟随玩家走过 5 个点位，全程保持 5 只在内圈。</p>
+    <p>混编验证：4 只哥布林与 1 只狼人跟随玩家经过 5 个点位，全程保持 5 只在内圈。</p>
    </details>
   </section>
 
@@ -255,11 +292,11 @@
     </article>
     <article>
      <h3>团队分工</h3>
-     <p>三人团队里，我负责敌人战斗 AI（Boss 效用决策、近战逐帧判伤、群怪协同与基础行为树联调）。角色与输入框架、美术、动作和特效由队友完成，页面实机为三人共同成果。</p>
+     <p>五人团队里，我负责敌人战斗 AI（Boss 效用决策、近战逐帧判伤、群怪协同与基础行为树联调）。角色与输入框架、美术、动作和特效由队友完成，页面实机为五人共同成果。</p>
     </article>
     <article>
      <h3>验证边界与局限</h3>
-     <p>同向冲锋优化目前仅完成固定玩家单场对照，换队形或动态走位下仍可能绕远，不等同于所有场景均无绕路；Boss 录像同样基于固定玩家站位。本次绕行试验由 Codex 辅助实现并在独立副本验证，未合入主工程。</p>
+     <p>群怪同向冲锋为独立副本验证，尚未合入主工程。群怪和 Boss 实录是固定条件的功能验证，不等同于所有实战场景；技能设计图为机制示意。</p>
     </article>
    </div>
    <details class="fold">
@@ -277,5 +314,5 @@
  <div class="viewer-tools"><b id="shot-title"></b><button id="toggle-view"></button><button class="close" aria-label="关闭大图" autofocus>×</button></div>
  <div class="pan"><img alt="实机原图"></div><p></p>
 </dialog>
-<script src="app.js?v=72"></script>
+<script src="app.js?v=74"></script>
 </body></html>
