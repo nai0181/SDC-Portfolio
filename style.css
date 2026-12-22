@@ -427,3 +427,7 @@ footer p{font-size:.83rem;line-height:1.65}
 .skill-tabs{flex-wrap:wrap;gap:12px 20px}
 @media(max-width:620px){.reel-head .skill-tabs{gap:12px;justify-content:space-between}.skill-tabs button{white-space:nowrap}}
 .skill-guide .score-evidence{border-top:1px solid var(--line);padding-top:8px;font-size:.85rem;color:var(--dim)}
+
+.reel-current{display:flex;align-items:center;gap:12px;padding:7px 12px;margin-bottom:8px;background:var(--surface);border-left:2px solid var(--gold);font-size:.9rem;color:var(--dim)}
+.reel-current b{font-size:1rem;color:var(--gold);font-weight:650}
+#reel-restart{border:1px solid var(--line);padding:0 12px;margin-top:0;min-height:40px}

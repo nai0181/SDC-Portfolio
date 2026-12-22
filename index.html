@@ -6,7 +6,7 @@
 <title>沈书鸿 · SDC 战斗 AI 作品集</title>
 <meta name="description" content="沈书鸿在五人 UE5 俯视角搜打撤项目 SDC 中负责的敌人战斗 AI：Boss 选招决策、近战命中判定与群怪协同围攻。">
 <link rel="preload" as="image" href="img/cover.webp" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=74">
+<link rel="stylesheet" href="style.css?v=75">
 </head>
 <body id="top">
 <svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
@@ -33,7 +33,7 @@
    </div>
    <nav class="roadmap" aria-label="三个核心问题">
     <a href="#boss"><b>01</b><div><strong>该追还是该打，Boss 怎么选？</strong><span>实机评分 · 绕圈轨迹预测</span></div></a>
-    <a href="#replay"><b>02</b><div><strong>每一招如何改变玩家走位？</strong><span>技能定位 · 评分依据 · 实机连段</span></div></a>
+    <a href="#replay"><b>02</b><div><strong>每一招如何改变玩家走位？</strong><span>技能定位 · 评分依据 · 实机演示</span></div></a>
     <a href="#group"><b>03</b><div><strong>多只近战怪如何协同围攻？</strong><span>分流合围 · 动态补位</span></div></a>
    </nav>
   </div>
@@ -134,7 +134,7 @@
      </svg>
      <p><b>体验目的：</b>阻止玩家一直贴身绕圈输出，迫使其拉开距离或避开挥砍方向。</p>
      <p><b>评分信号：</b>持续绕圈时，结合半径和角速度预测挥砍落点；如果仍落在战斧扇形内，命中收益和评分提高。单纯横移离开扇形不等同于绕圈。</p><p class="score-evidence"><b>实测：</b>160 cm、250 cm/s 绕圈条件下，挥斧得分 0.89；详见上方选招验证。</p>
-     <a class="skill-jump" href="#combat-footage" data-skill-clip="axe">观看挥斧片段 ↗</a>
+     <a class="skill-jump" href="#combat-footage" data-reel-time="7.78">跳转至挥斧 ↗</a>
     </article>
     <article>
      <div class="skill-heading"><span>02 · AREA DENIAL</span><h3>裂地 · 直线封锁与走位压力</h3></div>
@@ -147,7 +147,7 @@
      </svg>
      <p><b>体验目的：</b>沿裂缝方向拉长危险区域，限制直线后撤、站桩输出；横向离开条带是有效反制。</p>
      <p><b>评分信号：</b>预测玩家在裂缝逐步扩散与后续二次爆发时是否仍在覆盖区。纵向拉扯且预计仍会被覆盖时评分更有优势；快速横移出界会降低预测命中收益。</p><p class="score-evidence"><b>评分证据：</b>上方 262 cm 实机面板中裂地 0.70；不同方向的逐项评分尚未录制。</p>
-     <a class="skill-jump" href="#combat-footage" data-skill-clip="slam">观看裂地两段片段 ↗</a>
+     <a class="skill-jump" href="#combat-footage" data-reel-time="0">跳转至裂地 ↗</a>
     </article>
     <article>
      <div class="skill-heading"><span>03 · GAP CLOSING</span><h3>冲撞 · 追上后撤玩家</h3></div>
@@ -160,27 +160,28 @@
      </svg>
      <p><b>体验目的：</b>惩罚中距直线拉扯，冲撞接近并造成控制；玩家可横向离开冲撞通道来规避。</p>
      <p><b>评分信号：</b>预测玩家是否仍在冲撞可达通道，预计能沿通道接近并命中时，位移和控制收益使冲撞评分更有优势。目标距离过远或横向脱离通道时，命中机会降低；追击仍是候选。</p><p class="score-evidence"><b>实测：</b>上方 262 cm 实机面板中冲撞 0.93，高于裂地与追击，最终选中。</p>
-     <a class="skill-jump" href="#combat-footage" data-skill-clip="charge">观看独立冲撞片段 ↗</a>
+     <a class="skill-jump" href="#combat-footage" data-reel-time="4.53">跳转至冲撞 ↗</a>
     </article>
    </div>
-   <p class="skill-context">图为设计示意，横向 / 纵向指相对 Boss 当前攻击方向，不是屏幕固定方向。每招的评分依据是预测覆盖和收益，不是仅凭方向直接加固定分；普攻与追击用于近身补充和接近。下方按技能截取实际录像，各段为单独的动作展示。录像中的玩家站定，并非各类走位的动态评分实测；已测评分看上方调试面板与绕圈实验。</p>
+   <p class="skill-context">图为设计示意，横向 / 纵向指相对 Boss 当前攻击方向，不是屏幕固定方向。每招的评分依据是预测覆盖和收益，不是仅凭方向直接加固定分；普攻与追击用于近身补充和接近。下方是一段连续播放的实机技能演示，自动标记当前技能。由两段固定玩家站位的真实录像剪接，切换测试场次处已标注；它不是逐项走位评分对照。已测评分看上方调试面板与绕圈实验。</p>
    <div class="reel-head" id="combat-footage">
-    <p class="reel-sub">独立动作片段 · 点击技能查看起手与命中</p>
-    <div class="switch skill-tabs" role="group" aria-label="选择独立技能实机片段"><button data-clip="charge" aria-pressed="true">冲撞</button><button data-clip="slam" aria-pressed="false">裂地</button><button data-clip="axe" aria-pressed="false">挥斧</button><button data-clip="cleaveAction" aria-pressed="false">下劈动作</button></div>
+    <p class="reel-sub">完整战斗演示 · 连续播放 · 技能标识随动作更新</p>
+    <button id="reel-restart" class="skill-jump" type="button">从头播放 ↻</button>
    </div>
    <div class="reel-layout">
     <figure class="player">
      <div class="stage">
-      <video id="clip" playsinline muted controls preload="none" poster="media/cleave.webp" src="media/cleave.mp4#t=0,1.4" aria-label="Boss 冲撞预警与撞击命中" aria-describedby="reel-note">请使用下方链接打开实机视频。</video>
+      <video id="clip" playsinline muted controls preload="none" poster="media/boss-showcase.webp" src="media/boss-showcase.mp4" aria-label="Boss 裂地、冲撞、下劈和挥斧连续演示，画面显示当前技能" aria-describedby="reel-note">请使用下方链接打开实机视频。</video>
       <button id="start-clip" aria-label="播放当前片段" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z" fill="currentColor"/></svg></button>
      </div>
-     <figcaption class="clipbar"><span>UE 5.6.1 · Boss 测试房 · 30 fps · 无声</span><div><button id="speed" aria-pressed="false" title="切换正常速度和半速">0.5× 慢放</button><a id="external" href="media/cleave.mp4#t=0,1.4" target="_blank" rel="noopener">单独打开 ↗</a></div></figcaption>
-     <noscript><a href="media/duel.mp4#t=0,4.53">观看裂地片段</a></noscript>
+     <figcaption class="clipbar"><span>UE 5.6.1 · Boss 测试房 · 30 fps · 无声</span><div><button id="speed" aria-pressed="false" title="切换正常速度和半速">0.5× 慢放</button><a id="external" href="media/boss-showcase.mp4" target="_blank" rel="noopener">单独打开 ↗</a></div></figcaption>
+     <noscript><a href="media/boss-showcase.mp4">完整技能演示</a></noscript>
     </figure>
     <div class="chapters">
-     <div class="cue-head"><b>关键时刻</b><span>玩家扣血</span></div>
+     <div class="cue-head"><b>技能时间轴</b><span>玩家扣血</span></div>
+     <div class="reel-current"><span>当前技能</span><b id="current-skill" aria-live="off">裂地</b></div>
      <div id="cues" role="group" aria-label="按时间回放关键动作"></div>
-     <p id="reel-note">冲撞单独展示：预警、位移接近、撞击命中（14 点实际扣血）。片段在下一个动作开始前结束。</p>
+     <p id="reel-note">两段实录拼接：裂地 → 冲撞 → 下劈 → 挥斧 → 落点爆发。片中标记当前技能；点击关键时刻可跳转，之后继续播放。</p>
     </div>
    </div>
 
@@ -198,7 +199,7 @@
       <li><b>动画通知逐帧扫掠</b>把判定窗口绑到动画通知，逐帧追踪斧身与斧刃，在前后两帧之间做扫掠检测。</li>
       <li><b>方位顺序受击</b>不同方位的目标按斧刃经过的顺序依次结算，同一目标单次挥砍只扣一次血。</li>
      </ol>
-     <a class="related" id="axe-replay" href="#replay">半速回看挥斧片段 ↑</a>
+     <a class="related" id="axe-replay" href="#replay">半速跳转至挥斧 ↑</a>
     </div>
     <figure class="trace">
      <svg viewBox="0 0 510 228" role="img" aria-label="从右前方到左前方的三个独立测试受击时刻分别为 0.531 秒、0.578 秒和 0.609 秒">
@@ -215,7 +216,7 @@
 
    <details class="fold">
     <summary>查看录像条件与命中范围验证</summary>
-    <p>各动作片段截取自两次固定玩家站位的自主选招实录，按动作时间区间分开播放。扣血来自同场次 UE 日志。录像只验证动作执行和伤害结算，不代表不同走位下的评分实测。角色框架、动作与特效由队友完成。</p>
+    <p>连续演示由两次固定玩家站位的自主选招实录剪接；裂地后切换至冲撞命中的另一场实录，以完整展示技能组。画面标注场次变化；时间点以剪接后视频为准，扣血来自对应 UE 日志。录像只验证动作执行和伤害结算，不代表不同走位下的评分实测。角色框架、动作与特效由队友完成。</p>
     <p>挥斧扫掠测试在正前方 280 cm 额外放置对照目标，整次挥砍中未受伤，验证范围与视觉斧刃一致。</p>
    </details>
   </section>
@@ -314,5 +315,5 @@
  <div class="viewer-tools"><b id="shot-title"></b><button id="toggle-view"></button><button class="close" aria-label="关闭大图" autofocus>×</button></div>
  <div class="pan"><img alt="实机原图"></div><p></p>
 </dialog>
-<script src="app.js?v=74"></script>
+<script src="app.js?v=75"></script>
 </body></html>

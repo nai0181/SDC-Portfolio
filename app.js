@@ -201,47 +201,27 @@ showStep(0);
 
 // ---- 02 Hit Detection Reel ----
 const reel = $('#clip'), playCover = $('#start-clip'), speed = $('#speed');
-const takes = {
-  charge: {
-    file: 'cleave', start: 0, end: 1.4,
-    poster: 'media/cleave.webp',
-    alt: 'Boss 冲撞预警与撞击命中',
-    marks: [[0, '冲撞预警'], [1.33, '撞击命中', 14]],
-    note: '冲撞单独展示：预警、位移接近、撞击命中（14 点实际扣血）。不包含其他招式。'
-  },
-  slam: {
-    file: 'duel', start: 0, end: 4.53,
-    poster: 'media/duel.webp',
-    alt: '双向裂地前摇、裂隙与二次爆发',
-    marks: [[0, '裂地前摇'], [2.4, '裂隙命中', 30], [4.13, '二次爆发', 50]],
-    note: '裂地单独展示：裂缝沿长条区域扩散，后续二次爆发。下一招冲撞不在此片段中。'
-  },
-  axe: {
-    file: 'cleave', start: 3.25, end: 4.1,
-    alt: '近身战斧挥砍前摇与命中',
-    marks: [[3.33, '挥斧前摇'], [3.93, '斧刃命中', 54]],
-    note: '挥斧单独展示：从扇形预警到武器扫掠判伤，54 点实际扣血；截取至其他技能残留伤害爆发前。'
-  },
-  cleaveAction: {
-    file: 'cleave', start: 1.43, end: 3.12,
-    alt: '下劈动作与落点命中',
-    marks: [[1.43, '下劈动作'], [2.13, '落点命中', 34]],
-    note: '下劈单独展示：落点判定独立结算 34 点实际扣血。此片段不包含前面的冲撞，也不包含后续挥斧。'
-  }
-};
-let take = 'charge', half = false, pendingReelSeek = null;
-const sourceFor = demo => 'media/' + demo.file + '.mp4#t=' + demo.start + ',' + demo.end;
-
+// One continuous reel. The first 136 frames are the Slam take; the
+// remaining 150 frames are the Charge/Axe take. On-video labels match cuts.
+const cut = 136 / 30;
+const chapters = [
+  [0, '裂地', '裂地前摇'],
+  [2.4, '裂地', '裂隙命中', 30],
+  [4.13, '裂地', '二次爆发', 50],
+  [cut, '冲撞', '冲撞预警'],
+  [cut+1.33, '冲撞', '撞击命中', 14],
+  [cut+1.433333, '下劈', '下劈动作'],
+  [cut+2.13, '下劈', '落点命中', 34],
+  [cut+3.25, '挥斧', '挥斧前摇'],
+  [cut+3.93, '挥斧', '斧刃命中', 54],
+  [cut+4.133334, '下劈余效', '落点爆发', 34]
+];
+let half = false, pendingReelSeek = null, currentCue;
 function applyReelPlay(time) {
-  const demo = takes[take];
-  reel.currentTime = Math.min(demo.end - 1/30, Math.max(demo.start, time ?? demo.start));
+  if (time !== undefined) reel.currentTime = time;
   reel.playbackRate = half ? 0.5 : 1;
-  const attempt = reel.play();
-  if (attempt) attempt.catch(err => {
-    if (err.name !== 'AbortError') playCover.hidden = true;
-  });
+  reel.play().catch(() => {});
 }
-
 function playAt(time) {
   if (pendingReelSeek) { reel.removeEventListener('loadedmetadata', pendingReelSeek); pendingReelSeek = null; }
   if (reel.readyState < 1) {
@@ -253,114 +233,65 @@ function playAt(time) {
   }
   applyReelPlay(time);
 }
-
-let currentCue;
 function highlightCue(time) {
-  const index = takes[take].marks.findLastIndex(([t]) => t <= time + 0.008);
+  const i = chapters.findLastIndex(([t]) => t <= time + 0.008);
+  const index = Math.max(0, i);
   const cue = $('#cues').children[index];
+  $('#current-skill').textContent = chapters[index][1];
   if (cue === currentCue) return;
   currentCue?.removeAttribute('aria-current');
   cue?.setAttribute('aria-current', 'true');
   currentCue = cue;
 }
-
 function makeCues() {
-  const nodes = takes[take].marks.map(([t, action, damage]) => {
+  const nodes = chapters.map(([t, skill, action, damage]) => {
     const btn = document.createElement('button');
     btn.className = 'cue';
     const label = document.createElement('span');
-    label.textContent = (t - takes[take].start).toFixed(2) + 's';
+    label.textContent = t.toFixed(2) + 's';
     const value = document.createElement('b');
     value.textContent = damage === undefined ? '—' : damage ? '−' + damage : '0';
     btn.append(label, document.createTextNode(action), value);
-    btn.setAttribute('aria-label', (t - takes[take].start).toFixed(2) + ' 秒，' + action + (damage === undefined ? '' : '，扣血 ' + damage + ' 点'));
+    btn.setAttribute('aria-label', t.toFixed(2) + ' 秒，' + skill + '，' + action + (damage === undefined ? '' : '，扣血 ' + damage + ' 点'));
     btn.onclick = () => { keepInView(reel); playAt(t); };
     return btn;
   });
   $('#cues').replaceChildren(...nodes);
-  $('#reel-note').textContent = takes[take].note;
-  highlightCue(takes[take].start);
+  highlightCue(0);
 }
-
-function selectClip(key, time = takes[key].start) {
-  if (take !== key) {
-    take = key;
-    reel.pause();
-    document.querySelectorAll('[data-clip]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.clip === take)));
-    if (takes[key].poster) reel.poster = takes[key].poster;
-    else reel.removeAttribute('poster');
-    reel.src = sourceFor(takes[key]);
-    reel.setAttribute('aria-label', takes[key].alt);
-    $('#external').href = reel.src;
-    makeCues();
-  }
-  playAt(time);
-}
-
-bind('clip', key => selectClip(key));
-document.querySelectorAll('[data-skill-clip]').forEach(link => {
-  link.addEventListener('click', e => {
-    e.preventDefault();
-    setSpeed(false);
-    selectClip(link.dataset.skillClip);
-    reel.scrollIntoView({block:'center', behavior:'smooth'});
-  });
-});
-
 function syncSpeed() {
   half = reel.playbackRate === 0.5;
   speed.setAttribute('aria-pressed', String(half));
   speed.textContent = half ? '恢复原速' : '0.5× 慢放';
 }
-
 function setSpeed(slow) {
   reel.defaultPlaybackRate = reel.playbackRate = slow ? 0.5 : 1;
   syncSpeed();
 }
-
 speed.onclick = () => setSpeed(!half);
 reel.addEventListener('ratechange', syncSpeed);
 reel.addEventListener('play', () => pack.pause());
 pack.addEventListener('play', () => reel.pause());
-function enforceSkillBounds(time) {
-  const demo = takes[take];
-  if (time < demo.start - 0.015) {
-    reel.currentTime = demo.start;
-    return;
-  }
-  if (time >= demo.end - 0.008) {
-    reel.pause();
-    if (time > demo.end + 0.015) reel.currentTime = demo.end - 1/30;
-    highlightCue(demo.end);
-    playCover.hidden = false;
-    return;
-  }
-  highlightCue(time);
-}
-reel.addEventListener('seeking', () => {
-  const demo = takes[take];
-  if (reel.currentTime < demo.start - 0.015) reel.currentTime = demo.start;
-  if (reel.currentTime > demo.end + 0.015) { reel.pause(); reel.currentTime = demo.end - 1/30; }
-});
-reel.addEventListener('play', () => {
-  const demo = takes[take];
-  if (reel.currentTime >= demo.end - 0.045 || reel.currentTime < demo.start - 0.015) reel.currentTime = demo.start;
-});
-followPlayback(reel, enforceSkillBounds);
+followPlayback(reel, highlightCue);
 reel.addEventListener('play', () => { playCover.hidden = true; });
 reel.addEventListener('ended', () => { playCover.hidden = false; });
 reel.addEventListener('error', () => {
   playCover.hidden = true;
-  $('#reel-note').textContent = '视频加载失败，可点「单独打开」或查看下方示意。';
+  $('#reel-note').textContent = '视频加载失败，可点「单独打开」或查看技能示意。';
 });
 playCover.hidden = false;
-playCover.onclick = () => playAt(takes[take].start);
-$('#play-reel').onclick = () => { setSpeed(false); selectClip('charge'); };
+playCover.onclick = () => playAt(reel.ended ? 0 : undefined);
+$('#play-reel').onclick = () => { setSpeed(false); playAt(0); };
+$('#reel-restart').onclick = () => { setSpeed(false); playAt(0); };
+document.querySelectorAll('[data-reel-time]').forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();setSpeed(false);playAt(Number(link.dataset.reelTime));
+    reel.scrollIntoView({block:'center',behavior:'smooth'});
+  });
+});
 $('#axe-replay').onclick = e => {
-  e.preventDefault();
-  setSpeed(true);
-  selectClip('axe', 3.33);
-  reel.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  e.preventDefault();setSpeed(true);playAt(cut+3.25);
+  reel.scrollIntoView({block:'center',behavior:'smooth'});
 };
 makeCues();
 
