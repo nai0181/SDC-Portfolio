@@ -4,15 +4,15 @@ const $ = s => document.querySelector(s);
 const frames = {
   range: [
     "Boss 测试房调试实机：广角镜头下 Boss 与玩家同时入镜，青色连线指向玩家，右上角显示追击评分 0.59。",
-    "开启调试面板。距玩家约 1,190 cm，四种攻击超出射程，Boss 选择追击（0.59 分），青线指向玩家。"
+    "远距离时攻击不可达，Boss 选择追击，青线指向目标。"
   ],
   combat: [
     "Boss 测试房调试实机：Boss 冲撞预警，红框标出冲撞范围，右上角显示候选动作评分。",
-    "开启调试面板。距玩家约 262 cm，冲撞 0.93 分，高于裂地 0.70 分与追击 0.49 分，红框为冲撞范围。"
+    "调试面板显示候选动作评分；当前冲撞收益最高，红框展示冲撞范围。"
   ],
   hidden: [
     "Boss 测试房调试实机：隐藏调试面板，冲撞后 Boss 举斧准备下劈，地面保留圆形命中区域调试标记。",
-    "隐藏调试面板（F8）。冲撞后玩家生命值从 140 降到 126，Boss 举斧准备下劈（即将扣 34 点血），地面保留命中区域调试标记。"
+    "关闭评分面板后，血条可见冲撞伤害；Boss 正准备下劈，地面圆圈标记落点判定范围。"
   ]
 };
 
@@ -27,7 +27,7 @@ function bind(attr, change) {
 let selected = 'combat';
 bind('shot', key => {
   selected = key;
-  $('.shot img').src = 'img/' + key + '.webp';
+  $('.shot img').src = 'img/' + key + '.webp?v=78';
   $('.shot img').alt = frames[key][0];
   $('#caption').textContent = frames[key][1];
   $('#inspect').textContent = key === 'hidden' ? '放大血条' : '放大评分';
@@ -83,33 +83,31 @@ function keepInView(element) {
     element.scrollIntoView({ block: 'center', behavior: 'instant' });
 }
 
-// ---- 03 Group Coordination (default: 同向冲锋 · 独立测试版) ----
+// ---- 03 Group Coordination (default: 同向冲锋) ----
 const pack = $('#pack'), formation = $('#formation'), packExternal = $('#pack-external'), stepGroup = $('.tactics .steps');
 const groupDemos = {
   rush: {
-    src: 'media/rush-v7.mp4?v=72',
-    poster: 'media/rush-v7.webp?v=72',
-    alt: '独立测试版同向冲锋实机：六只近战怪同侧两排起跑，经两侧短路线分流并合围攻击',
+    src: 'media/rush-v7.mp4?v=78',
+    poster: 'media/rush-v7.webp?v=78',
+    alt: '同向冲锋测试实录：六只近战怪同侧两排起跑，经两侧短路线分流并合围攻击',
     desc: 'rush-note',
     groupLabel: '跳转到冲锋阶段',
-    holdStep: -1,
     steps: [
-      [0, '0.0 s', '两排起跑', '独立测试版中，6 只近战怪同侧分两排起跑，玩家站立不动，使用同侧两排起点。'],
-      [1.13, '1.13 s', '前排到位', '第 34–40 帧（约 1.13–1.33 秒）前排 3 只进入攻击范围，后排从两侧分流，在转折处确认可否直达攻击位。'],
-      [2.27, '2.27 s', '全员合围', '第 60 / 66 / 68 帧后排 3 只依次进入攻击范围（最晚 2.27 秒），约 2.8 秒内 6 只均打出首次伤害并留有实扣血记录。']
+      [0, '0.0 s', '两排起跑', '六只近战怪同侧起跑，分别前往自己的攻击位。'],
+      [1.13, '1.13 s', '前排到位', '前排先到位，后排从两侧分流，在转折处复核攻击位是否可达。'],
+      [2.27, '2.27 s', '全员合围', '后排依次就位，六只怪完成合围并打出首次伤害。']
     ]
   },
   pack: {
-    src: 'media/pack.mp4',
-    poster: 'media/pack.webp',
+    src: 'media/pack-annotated.mp4?v=78',
+    poster: 'media/pack.webp?v=78',
     alt: '八只近战怪围攻，右侧外圈怪补位',
     desc: 'pack-note',
     groupLabel: '跳转到补位阶段',
-    holdStep: 1,
     steps: [
       [0, '0.0 s', '初始围攻', '8 只近战怪从四周靠近，6 只进入内圈，2 只在外圈等待。'],
-      [3.4, '3.4 s', '右侧空位', '脚本移除右侧的一只内圈怪，留下一个空位。'],
-      [3.6, '3.6 s', '外圈补位', '右侧外圈怪补入内圈，约 4.3 秒时进入攻击范围。左侧外圈怪继续等待。']
+      [3.4, '3.4 s', '右侧空位', '脚本移除右侧内圈怪，金色圆圈标明空出的攻击位置。'],
+      [3.6, '3.6 s', '外圈补位', '右侧外圈怪补进空位，左侧外圈怪继续等待。']
     ]
   }
 };
@@ -140,7 +138,6 @@ function showStep(n) {
 
 function applyPackSeek(n, demo) {
   pack.currentTime = demo.steps[n][0];
-  if (n === demo.holdStep) { pack.pause(); return; }
   pack.play().catch(() => {});
 }
 
@@ -170,6 +167,7 @@ bind('mode', mode => {
   syncStepButtons(demo);
   packExternal.href = demo.src;
   const showVideo = mode !== 'map';
+  packExternal.hidden = !showVideo;
   pack.hidden = !showVideo;
   formation.toggleAttribute('hidden', showVideo);
   step = -1;
@@ -236,6 +234,12 @@ function playAt(time) {
 function highlightCue(time) {
   const i = chapters.findLastIndex(([t]) => t <= time + 0.008);
   const index = Math.max(0, i);
+  // Show only recent logged damage; never infer a continuous health bar across takes.
+  const hit = chapters.findLast(([t, , , damage]) => damage !== undefined && t <= time + 0.008);
+  const damageLog = $('#damage-log');
+  const activeHit = hit && time - hit[0] < 0.7 && !(hit[0] < cut && time >= cut);
+  damageLog.hidden = !activeHit;
+  if (activeHit) damageLog.textContent = '日志扣血 −' + hit[3];
   const cue = $('#cues').children[index];
   $('#current-skill').textContent = chapters[index][1];
   if (cue === currentCue) return;
@@ -248,7 +252,7 @@ function makeCues() {
     const btn = document.createElement('button');
     btn.className = 'cue';
     const label = document.createElement('span');
-    label.textContent = t.toFixed(2) + 's';
+    label.textContent = t.toFixed(1) + 's';
     const value = document.createElement('b');
     value.textContent = damage === undefined ? '—' : damage ? '−' + damage : '0';
     btn.append(label, document.createTextNode(action), value);
@@ -277,6 +281,7 @@ reel.addEventListener('play', () => { playCover.hidden = true; });
 reel.addEventListener('ended', () => { playCover.hidden = false; });
 reel.addEventListener('error', () => {
   playCover.hidden = true;
+  $('#damage-log').hidden = true;
   $('#reel-note').textContent = '视频加载失败，可点「单独打开」或查看技能示意。';
 });
 playCover.hidden = false;
@@ -307,3 +312,11 @@ function updateNav() {
 addEventListener('scroll', updateNav, { passive: true });
 addEventListener('resize', updateNav);
 updateNav();
+
+// Expand evidence when printing or saving a PDF; restore the reader's choices afterwards.
+let printClosed = [];
+addEventListener('beforeprint', () => {
+  printClosed = [...document.querySelectorAll('details:not([open])')];
+  printClosed.forEach(d => { d.open = true; });
+});
+addEventListener('afterprint', () => { printClosed.forEach(d => { d.open = false; }); printClosed = []; });
