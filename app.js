@@ -87,7 +87,7 @@ function keepInView(element) {
 const pack = $('#pack'), formation = $('#formation'), packExternal = $('#pack-external'), stepGroup = $('.tactics .steps');
 const groupDemos = {
   rush: {
-    src: 'media/rush-v7.mp4?v=78',
+    src: 'media/rush-smooth.mp4?v=79',
     poster: 'media/rush-v7.webp?v=78',
     alt: '同向冲锋测试实录：六只近战怪同侧两排起跑，经两侧短路线分流并合围攻击',
     desc: 'rush-note',
@@ -99,7 +99,7 @@ const groupDemos = {
     ]
   },
   pack: {
-    src: 'media/pack-annotated.mp4?v=78',
+    src: 'media/pack-smooth.mp4?v=79',
     poster: 'media/pack.webp?v=78',
     alt: '八只近战怪围攻，右侧外圈怪补位',
     desc: 'pack-note',
@@ -148,7 +148,7 @@ function playPack(n) {
     pack.preload = 'auto';
     pendingPackSeek = () => { pendingPackSeek = null; applyPackSeek(n, demo); };
     pack.addEventListener('loadedmetadata', pendingPackSeek, { once: true });
-    pack.load();
+    if (pack.networkState !== pack.NETWORK_LOADING) pack.load();
     return;
   }
   applyPackSeek(n, demo);
@@ -226,7 +226,7 @@ function playAt(time) {
     reel.preload = 'auto';
     pendingReelSeek = () => { pendingReelSeek = null; applyReelPlay(time); };
     reel.addEventListener('loadedmetadata', pendingReelSeek, { once: true });
-    reel.load();
+    if (reel.networkState !== reel.NETWORK_LOADING) reel.load();
     return;
   }
   applyReelPlay(time);
@@ -238,11 +238,14 @@ function highlightCue(time) {
   const hit = chapters.findLast(([t, , , damage]) => damage !== undefined && t <= time + 0.008);
   const damageLog = $('#damage-log');
   const activeHit = hit && time - hit[0] < 0.7 && !(hit[0] < cut && time >= cut);
-  damageLog.hidden = !activeHit;
-  if (activeHit) damageLog.textContent = '日志扣血 −' + hit[3];
+  // Avoid mutating the DOM every animation frame, especially on mobile.
+  const damageText = activeHit ? '日志扣血 −' + hit[3] : '';
+  if (damageLog.textContent !== damageText) damageLog.textContent = damageText;
+  if (damageLog.hidden !== !activeHit) damageLog.hidden = !activeHit;
   const cue = $('#cues').children[index];
-  $('#current-skill').textContent = chapters[index][1];
   if (cue === currentCue) return;
+  const skill = $('#current-skill');
+  if (skill.textContent !== chapters[index][1]) skill.textContent = chapters[index][1];
   currentCue?.removeAttribute('aria-current');
   cue?.setAttribute('aria-current', 'true');
   currentCue = cue;
