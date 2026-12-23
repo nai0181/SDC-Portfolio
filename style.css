@@ -40,9 +40,9 @@ nav a:hover,nav a[aria-current],footer a,.status{color:var(--gold)}
 /* Hero */
 .hero{
   background:
-    linear-gradient(90deg,#090d11ee 0%,#090d11c4 48%,#090d1199 100%),
-    linear-gradient(0deg,#0e1114 0%,#0e1114c2 16%,transparent 48%),
-    url(media/throne-hall.webp?v=80) center center/cover no-repeat;
+    linear-gradient(90deg,#090d11d8 0%,#090d119c 48%,transparent 78%),
+    linear-gradient(0deg,#0e1114 0%,#0e1114b8 14%,transparent 38%),
+    url(img/cover.webp?v=78) center center/cover no-repeat;
   position:relative;
   display:flex;
   align-items:flex-end;
@@ -346,13 +346,14 @@ footer p{font-size:.83rem;line-height:1.65}
 
   .hero{
     background-image:
-      linear-gradient(0deg,#0e1114 0%,#0e1114f5 52%,#0e1114d4 100%),
-      url(media/throne-hall.webp?v=80);
-    background-size:100% 100%,cover;
-    background-position:center,center top;
+      linear-gradient(180deg,transparent 0px,#0e1114a0 175px,#0e1114 440px),
+      url(img/cover.webp?v=78);
+    background-size:100% 100%,auto 440px;
+    background-position:center,78% top;
+    background-repeat:no-repeat;
     min-height:0;
   }
-  .hero-inner{padding:26px 0 22px;gap:18px}
+  .hero-inner{padding:clamp(125px,37vw,180px) 0 28px;gap:18px}
   .mini-steps{gap:12px}
   .mini-steps button{font-size:.79rem;min-height:42px}
   .hero-reel .clipbar span{flex:1 1 auto;padding-top:0}
