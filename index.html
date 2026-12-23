@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="media/throne-hall.webp?v=80" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=80">
+<link rel="stylesheet" href="style.css?v=81">
 </head>
 <body id="top">
 <svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
@@ -70,6 +70,36 @@
     <p>玩家现在离得近，斧头落下时还打得到吗？我用玩家最近的走位预测落点，让 Boss 在追击和出招之间做选择。</p>
    </div>
 
+   <div class="case boss orbit-demo" id="orbit-footage">
+    <figure class="orbit-player">
+     <div class="stage stage-native">
+      <video id="orbit-clip" playsinline webkit-playsinline muted controls preload="none" width="1072" height="540" poster="media/boss-orbit-ai.webp?v=80" src="media/boss-orbit-ai.mp4?v=80" aria-label="Boss 测试房动态绕圈实录：开启 Utility AI 调试面板，展示从追击、裂地到稳定绕圈识别后选中挥斧并命中，随后冷却切换近战普攻" aria-describedby="orbit-note">请使用下方链接打开实机视频。</video>
+      <button id="start-orbit" class="play-cover" type="button" aria-label="播放动态绕圈实录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z" fill="currentColor"/></svg></button>
+     </div>
+     <div class="switch mini-steps" role="group" aria-label="跳转至绕圈识别阶段">
+      <button type="button" data-orbit-step="0" aria-pressed="true">0.0s 直线追击</button>
+      <button type="button" data-orbit-step="1" aria-pressed="false">1.0s 裂地</button>
+      <button type="button" data-orbit-step="2" aria-pressed="false">5.3s 识破挥斧</button>
+      <button type="button" data-orbit-step="3" aria-pressed="false">7.7s 冷却切普攻</button>
+     </div>
+     <figcaption class="clipbar"><span id="orbit-note">Boss 测试房 · Utility AI 调试面板 · 8.5 s</span><div><a href="media/boss-orbit-ai.mp4?v=80" target="_blank" rel="noopener">单独打开 ↗</a></div></figcaption>
+     <noscript><a href="media/boss-orbit-ai.mp4?v=80">动态绕圈实录视频</a></noscript>
+    </figure>
+    <div class="copy">
+     <h3>动态绕圈实录：识破、挥斧与切招</h3>
+     <ol class="beats">
+      <li><b>从追击到识别绕圈</b>采样不足时先按直线模型评估并追击；识别到绕圈趋势后，Boss 先释放裂地。走位逐渐稳定，预测落点进入战斧扇形。</li>
+      <li><b>提高挥斧评分并命中</b>稳定绕圈时，<code>挥舞战斧</code> 评分升至 <b>0.88</b>，在可用动作中得分最高，Boss 挥斧并实际命中。</li>
+      <li><b>按冷却与走位切招</b>挥斧进入冷却后，Boss 不停顿站桩，结合当前距离自主切到 <code>近战普攻</code> 继续压制。</li>
+     </ol>
+     <figure class="orbit-score">
+      <img src="media/boss-orbit-score.webp?v=81" width="267" height="179" loading="lazy" alt="同段绕圈实录评分面板原图局部：圆周置信度 100%，挥斧 0.88 分，主因识破绕圈。">
+      <figcaption>同段实录 · 评分面板局部，非重绘</figcaption>
+     </figure>
+     <p class="scope-note">Boss 测试房调试实录：验证轨迹识别、评分变化与自主切招。</p>
+    </div>
+   </div>
+
    <div class="case boss">
     <figure class="gallery" id="shots">
      <div class="switch" role="group" aria-label="选择实机画面"><button data-shot="range" aria-pressed="false">远距追击</button><button data-shot="combat" aria-pressed="true">冲撞预警</button><button data-shot="hidden" aria-pressed="false">下劈前摇</button></div>
@@ -81,7 +111,7 @@
      <h3>动态选招与起手复核</h3>
      <ol class="beats">
       <li><b>硬性筛除</b>每轮决策先排除冷却中、视线受阻或高度不满足条件的技能，避免死板固定连招。</li>
-      <li><b>收益评分</b>结合玩家近期走位预估各招命中与伤害收益，在追击、冲撞、裂地和挥斧中取最高分。</li>
+      <li><b>收益评分</b>结合玩家近期走位预估各招命中与伤害收益，在追击、普攻、冲撞、裂地和挥斧中选择收益最高的可用动作。</li>
       <li><b>起手复核</b>真正进入动作前再核验一次距离与状态，防止选招到起手期间条件变化造成空挥。</li>
      </ol>
     </div>
@@ -127,30 +157,6 @@
     </div>
    </div>
 
-   <div class="case boss orbit-demo" id="orbit-footage">
-    <figure class="orbit-player">
-     <div class="stage stage-native">
-      <video id="orbit-clip" playsinline webkit-playsinline muted controls preload="none" width="1072" height="540" poster="media/boss-orbit-ai.webp?v=80" src="media/boss-orbit-ai.mp4?v=80" aria-label="Boss 测试房动态绕圈实录：开启 Utility AI 调试面板，展示轨迹从直线变为绕圈、挥舞战斧评分升至 0.88 并命中，随后冷却切换近战普攻" aria-describedby="orbit-note">请使用下方链接打开实机视频。</video>
-      <button id="start-orbit" class="play-cover" type="button" aria-label="播放动态绕圈实录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z" fill="currentColor"/></svg></button>
-     </div>
-     <div class="switch mini-steps" role="group" aria-label="跳转至绕圈识别阶段">
-      <button type="button" data-orbit-step="0" aria-pressed="true">0.0s 直线追击</button>
-      <button type="button" data-orbit-step="1" aria-pressed="false">5.3s 识破挥斧</button>
-      <button type="button" data-orbit-step="2" aria-pressed="false">7.7s 冷却切普攻</button>
-     </div>
-     <figcaption class="clipbar"><span id="orbit-note">Boss 测试房 · Utility AI 调试面板 · 8.5 s</span><div><a href="media/boss-orbit-ai.mp4?v=80" target="_blank" rel="noopener">单独打开 ↗</a></div></figcaption>
-     <noscript><a href="media/boss-orbit-ai.mp4?v=80">动态绕圈实录视频</a></noscript>
-    </figure>
-    <div class="copy">
-     <h3>动态绕圈实录：识破、挥斧与切招</h3>
-     <ol class="beats">
-      <li><b>从追击到识别绕圈</b>起手采样不足时，直线预测把贴身横移看作远离，Boss 先保持追击；玩家持续绕圈后，轨迹切换为稳定绕圈，青色预测落点回到扇形内。</li>
-      <li><b>提高挥斧评分并命中</b>识破绕圈后，<code>挥舞战斧</code> 评分升至 <b>0.88</b>（此时高于 <code>近战普攻 0.68</code>、<code>追击 0.41</code>、<code>冲撞 0.10</code>，裂地冷却中），Boss 挥斧并实际命中。</li>
-      <li><b>按冷却与走位切招</b>挥斧进入冷却后，Boss 不停顿站桩，结合当前距离自主切到 <code>近战普攻</code> 继续压制。</li>
-     </ol>
-     <p class="scope-note">本段录自 Boss 测试房（开启调试面板与 3D 预测线框），用于验证绕圈识别、评分变化与自主切招，非正式关卡实战。</p>
-    </div>
-   </div>
 
    <details class="fold">
     <summary>查看预测方法与自动化验证</summary>
@@ -360,5 +366,5 @@
  <div class="viewer-tools"><b id="shot-title"></b><button id="toggle-view"></button><button class="close" aria-label="关闭大图" autofocus>×</button></div>
  <div class="pan"><img alt="实机原图"></div><p></p>
 </dialog>
-<script src="app.js?v=80"></script>
+<script src="app.js?v=81"></script>
 </body></html>
