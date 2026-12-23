@@ -63,9 +63,15 @@ nav a:hover,nav a[aria-current],footer a,.status{color:var(--gold)}
 .mini-steps{gap:16px;padding-top:4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .mini-steps button{font-size:.82rem;padding:6px 0 8px;min-height:38px}
 .orbit-demo{margin-bottom:clamp(32px,3.6vw,48px);padding-bottom:clamp(28px,3.2vw,40px);border-bottom:1px solid var(--line);align-items:start}
-.orbit-score{margin-top:16px;max-width:350px}
-.orbit-score img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:2px}
-.orbit-score figcaption{padding-top:6px;font-size:.8rem;color:var(--dim)}
+.orbit-score{margin-top:16px;max-width:390px;padding:12px 15px;border:1px solid var(--line);background:var(--surface)}
+.orbit-score h4{font-size:.85rem;color:var(--gold);font-weight:600;margin:0 0 9px}
+.orbit-score dl{display:grid;gap:8px}
+.orbit-score dl div{display:grid;grid-template-columns:4.8em 1fr;gap:8px;align-items:baseline;font-size:.89rem;line-height:1.55}
+.orbit-score dt{color:var(--dim)}
+.orbit-score dd{margin:0;color:var(--body)}
+.orbit-score dd strong{color:var(--gold)}
+.orbit-score p{margin:10px 0 0;color:var(--dim);font-size:.78rem;line-height:1.6}
+.orbit-score a{color:var(--gold);white-space:nowrap}
 .orbit-player{min-width:0}
 .orbit-player .clipbar{padding-top:4px}
 .orbit-player .clipbar a{line-height:36px}

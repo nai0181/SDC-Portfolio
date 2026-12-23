@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="media/throne-hall.webp?v=80" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=81">
+<link rel="stylesheet" href="style.css?v=82">
 </head>
 <body id="top">
 <svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
@@ -41,7 +41,7 @@
     </div>
     <figure class="hero-reel" aria-label="王座主殿正式关卡实机战斗">
      <div class="stage stage-native">
-      <video id="throne-clip" playsinline webkit-playsinline muted controls preload="none" width="1072" height="540" poster="media/throne-hall.webp?v=80" src="media/throne-hall-combat.mp4?v=80" aria-label="王座主殿正式关卡实机：玩家横移躲避重击裂地，贴身反击连招后丝血撤退，Boss 沿导航自主追击" aria-describedby="throne-note">请使用下方链接打开实机视频。</video>
+      <video id="throne-clip" playsinline webkit-playsinline muted controls preload="none" width="1072" height="540" poster="media/throne-hall.webp?v=80" src="media/throne-hall-clean.mp4?v=82" aria-label="王座主殿正式关卡实机：玩家横移躲避重击裂地，贴身反击连招后丝血撤退，Boss 沿导航自主追击" aria-describedby="throne-note">请使用下方链接打开实机视频。</video>
       <button id="start-throne" class="play-cover" type="button" aria-label="播放王座主殿实机战斗"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z" fill="currentColor"/></svg></button>
      </div>
      <div class="switch mini-steps" role="group" aria-label="跳转至王座主殿关键阶段">
@@ -49,8 +49,8 @@
       <button type="button" data-throne-step="1" aria-pressed="false">5.2s 贴身反击</button>
       <button type="button" data-throne-step="2" aria-pressed="false">9.7s 撤退与追击</button>
      </div>
-     <figcaption class="clipbar"><span id="throne-note">王座主殿正式关卡 · 保留双血条与技能栏 · 点击播放</span><div><a href="media/throne-hall-combat.mp4?v=80" target="_blank" rel="noopener">单独打开 ↗</a></div></figcaption>
-     <noscript><a href="media/throne-hall-combat.mp4?v=80">王座主殿实机视频</a></noscript>
+     <figcaption class="clipbar"><span id="throne-note">王座主殿正式关卡 · 保留双血条与技能栏 · 点击播放</span><div><a href="media/throne-hall-clean.mp4?v=82" target="_blank" rel="noopener">单独打开 ↗</a></div></figcaption>
+     <noscript><a href="media/throne-hall-clean.mp4?v=82">王座主殿实机视频</a></noscript>
     </figure>
    </div>
    <nav class="roadmap" aria-label="三个核心问题">
@@ -73,7 +73,7 @@
    <div class="case boss orbit-demo" id="orbit-footage">
     <figure class="orbit-player">
      <div class="stage stage-native">
-      <video id="orbit-clip" playsinline webkit-playsinline muted controls preload="none" width="1072" height="540" poster="media/boss-orbit-ai.webp?v=80" src="media/boss-orbit-ai.mp4?v=80" aria-label="Boss 测试房动态绕圈实录：开启 Utility AI 调试面板，展示从追击、裂地到稳定绕圈识别后选中挥斧并命中，随后冷却切换近战普攻" aria-describedby="orbit-note">请使用下方链接打开实机视频。</video>
+      <video id="orbit-clip" playsinline webkit-playsinline muted controls preload="none" width="1072" height="540" poster="media/boss-orbit-ai.webp?v=80" src="media/boss-orbit-clean.mp4?v=82" aria-label="Boss 测试房动态绕圈实录：开启 Utility AI 调试面板，展示从追击、裂地到稳定绕圈识别后选中挥斧并命中，随后冷却切换近战普攻" aria-describedby="orbit-note">请使用下方链接打开实机视频。</video>
       <button id="start-orbit" class="play-cover" type="button" aria-label="播放动态绕圈实录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z" fill="currentColor"/></svg></button>
      </div>
      <div class="switch mini-steps" role="group" aria-label="跳转至绕圈识别阶段">
@@ -82,8 +82,8 @@
       <button type="button" data-orbit-step="2" aria-pressed="false">5.3s 识破挥斧</button>
       <button type="button" data-orbit-step="3" aria-pressed="false">7.7s 冷却切普攻</button>
      </div>
-     <figcaption class="clipbar"><span id="orbit-note">Boss 测试房 · Utility AI 调试面板 · 8.5 s</span><div><a href="media/boss-orbit-ai.mp4?v=80" target="_blank" rel="noopener">单独打开 ↗</a></div></figcaption>
-     <noscript><a href="media/boss-orbit-ai.mp4?v=80">动态绕圈实录视频</a></noscript>
+     <figcaption class="clipbar"><span id="orbit-note">Boss 测试房 · Utility AI 调试面板 · 8.5 s</span><div><a href="media/boss-orbit-clean.mp4?v=82" target="_blank" rel="noopener">单独打开 ↗</a></div></figcaption>
+     <noscript><a href="media/boss-orbit-clean.mp4?v=82">动态绕圈实录视频</a></noscript>
     </figure>
     <div class="copy">
      <h3>动态绕圈实录：识破、挥斧与切招</h3>
@@ -92,10 +92,15 @@
       <li><b>提高挥斧评分并命中</b>稳定绕圈时，<code>挥舞战斧</code> 评分升至 <b>0.88</b>，在可用动作中得分最高，Boss 挥斧并实际命中。</li>
       <li><b>按冷却与走位切招</b>挥斧进入冷却后，Boss 不停顿站桩，结合当前距离自主切到 <code>近战普攻</code> 继续压制。</li>
      </ol>
-     <figure class="orbit-score">
-      <img src="media/boss-orbit-score.webp?v=81" width="267" height="179" loading="lazy" alt="同段绕圈实录评分面板原图局部：圆周置信度 100%，挥斧 0.88 分，主因识破绕圈。">
-      <figcaption>同段实录 · 评分面板局部，非重绘</figcaption>
-     </figure>
+     <div class="orbit-score" aria-label="实录评分面板的关键读数">
+      <h4>实录评分 · 关键读数</h4>
+      <dl>
+       <div><dt>轨迹识别</dt><dd>绕圈 · 置信度 100%</dd></div>
+       <div><dt>当前选招</dt><dd><strong>挥斧 · 0.88</strong></dd></div>
+       <div><dt>决策主因</dt><dd>识破绕圈，180° 扇形拦截</dd></div>
+      </dl>
+      <p>按同一实录的实际面板摘录。<a href="media/boss-orbit-ai.webp?v=80" target="_blank" rel="noopener">查看原始关键帧 ↗</a></p>
+     </div>
      <p class="scope-note">Boss 测试房调试实录：验证轨迹识别、评分变化与自主切招。</p>
     </div>
    </div>
