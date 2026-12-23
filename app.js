@@ -280,6 +280,108 @@ reel.addEventListener('ratechange', syncSpeed);
 reel.addEventListener('play', () => pack.pause());
 pack.addEventListener('play', () => reel.pause());
 followPlayback(reel, highlightCue);
+// ---- Shared safe-seek video helper (iOS Safari compatible) ----
+function createStepVideo(video, cover, stepAttr, steps, noteEl, defaultNote) {
+  let pendingSeek = null;
+  let activeStep = -1;
+  const buttons = [...document.querySelectorAll('[data-' + stepAttr + ']')];
+
+  function setStep(n) {
+    if (activeStep === n) return;
+    activeStep = n;
+    buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === n)));
+    if (noteEl && steps[n][1]) noteEl.textContent = steps[n][1];
+  }
+
+  function applyPlay(time) {
+    if (time !== undefined) video.currentTime = time;
+    video.play().catch(() => {});
+  }
+
+  function playAt(time) {
+    if (pendingSeek) { video.removeEventListener('loadedmetadata', pendingSeek); pendingSeek = null; }
+    if (video.readyState < 1) {
+      video.preload = 'auto';
+      pendingSeek = () => { pendingSeek = null; applyPlay(time); };
+      video.addEventListener('loadedmetadata', pendingSeek, { once: true });
+      if (video.networkState !== video.NETWORK_LOADING) video.load();
+      return;
+    }
+    applyPlay(time);
+  }
+
+  buttons.forEach(b => b.onclick = () => {
+    const idx = Number(b.dataset[stepAttr.replace(/-([a-z])/g, (_, c) => c.toUpperCase())]);
+    setStep(idx);
+    playAt(steps[idx][0]);
+  });
+
+  if (cover) {
+    cover.hidden = false;
+    cover.onclick = () => playAt(video.ended ? 0 : undefined);
+    video.addEventListener('play', () => { cover.hidden = true; });
+    video.addEventListener('ended', () => { cover.hidden = false; });
+  }
+
+  video.addEventListener('error', () => {
+    if (cover) cover.hidden = true;
+    if (noteEl) noteEl.textContent = '视频加载失败，可点右侧「单独打开」观看。';
+  });
+
+  followPlayback(video, time => {
+    const idx = steps.findLastIndex(([t]) => time >= t - 0.05);
+    setStep(Math.max(0, idx));
+  });
+
+  if (noteEl && defaultNote) noteEl.textContent = defaultNote;
+  setStep(0);
+  return { playAt };
+}
+
+const throneClip = $('#throne-clip');
+const orbitClip = $('#orbit-clip');
+const throneCtrl = throneClip ? createStepVideo(
+  throneClip,
+  $('#start-throne'),
+  'throne-step',
+  [
+    [0, '0.0–4.3 s · 读招横移，无伤躲开双段重击裂地'],
+    [5.2, '5.2–9.6 s · 贴身反击三连击，触发 Boss 受击硬直'],
+    [9.7, '9.7–14.8 s · 丝血撤退，Boss 沿导航自主追击']
+  ],
+  $('#throne-note'),
+  '王座主殿正式关卡 · 保留双血条与技能栏 · 点击播放'
+) : null;
+
+const orbitCtrl = orbitClip ? createStepVideo(
+  orbitClip,
+  $('#start-orbit'),
+  'orbit-step',
+  [
+    [0, '0.0–0.9 s · 直线预测误判远离，Boss 先保持追击'],
+    [5.27, '5.3–7.6 s · 识别稳定绕圈，挥舞战斧 0.88 并实际命中'],
+    [7.67, '7.7–8.5 s · 挥斧冷却中，自主切到近战普攻压制']
+  ],
+  $('#orbit-note'),
+  'Boss 测试房 · Utility AI 调试面板 · 8.5 s'
+) : null;
+
+const playThroneBtn = $('#play-throne');
+if (playThroneBtn && throneCtrl) {
+  playThroneBtn.onclick = () => {
+    keepInView(throneClip);
+    throneCtrl.playAt(0);
+  };
+}
+
+// ---- Global single-video mutex ----
+const allVideos = [throneClip, orbitClip, reel, pack].filter(Boolean);
+allVideos.forEach(v => {
+  v.addEventListener('play', () => {
+    allVideos.forEach(other => { if (other !== v && !other.paused) other.pause(); });
+  });
+});
+
 reel.addEventListener('play', () => { playCover.hidden = true; });
 reel.addEventListener('ended', () => { playCover.hidden = false; });
 reel.addEventListener('error', () => {
@@ -289,7 +391,8 @@ reel.addEventListener('error', () => {
 });
 playCover.hidden = false;
 playCover.onclick = () => playAt(reel.ended ? 0 : undefined);
-$('#play-reel').onclick = () => { setSpeed(false); playAt(0); };
+const playReelLink = $('#play-reel');
+if (playReelLink) playReelLink.onclick = () => { setSpeed(false); playAt(0); };
 $('#reel-restart').onclick = () => { setSpeed(false); playAt(0); };
 document.querySelectorAll('[data-reel-time]').forEach(link => {
   link.addEventListener('click', e => {
