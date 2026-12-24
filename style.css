@@ -57,6 +57,7 @@ nav a:hover,nav a[aria-current],footer a,.status{color:var(--gold)}
 .hero-reel .clipbar a{line-height:36px}
 .hero-reel .mini-steps{padding:4px 4px 0}
 .stage.stage-native{aspect-ratio:1072/540}
+.stage.stage-native.stage-throne{aspect-ratio:1280/676}
 .play-cover{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#11151cda;color:var(--gold);border:1px solid #f9dbabcc;border-radius:50%;padding:16px;box-shadow:0 3px 24px #05050588;transition:background .18s,color .18s}
 .play-cover svg{width:24px;height:24px;margin-left:2px}
 .play-cover:hover{background:#171a20;color:#fff}

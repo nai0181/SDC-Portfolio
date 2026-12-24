@@ -9,11 +9,11 @@
 <meta property="og:title" content="沈书鸿 · SDC 战斗 AI 作品集">
 <meta property="og:description" content="UE5 游戏 AI：Boss 效用决策、技能反馈与群怪协同。">
 <meta property="og:url" content="https://nai0181.github.io/SDC-Portfolio/">
-<meta property="og:image" content="https://nai0181.github.io/SDC-Portfolio/media/throne-hall.webp?v=80">
+<meta property="og:image" content="https://nai0181.github.io/SDC-Portfolio/media/throne-hall.webp?v=84">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="img/cover.webp?v=78" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=83">
+<link rel="stylesheet" href="style.css?v=84">
 </head>
 <body id="top">
 <svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
@@ -33,24 +33,24 @@
     <div class="intro">
      <div class="hero-meta">五人 UE5 俯视角搜打撤 · C++ / 蓝图</div>
      <h1><strong>SDC</strong>战斗 AI 设计与实现</h1>
-     <p>我是沈书鸿。五人团队中，我负责<b>敌人战斗 AI</b>的设计与实现。首屏<b>王座主殿正式关卡</b>实机展示了玩家读招横移、贴身反击、丝血撤退，以及 Boss 自主选招与追击。</p>
+     <p>我是沈书鸿。五人团队中，我负责<b>敌人战斗 AI</b>的设计与实现。首屏<b>王座主殿</b>手操实机展示了开启 F8 决策面板下的实时走位对抗、双方受击扣血，以及 Boss 自主选招与逐帧判伤。</p>
      <div class="hero-actions">
       <button class="cta" type="button" id="play-throne"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M4 2 18 10 4 18Z"/></svg>播放王座主殿实机</button>
       <a class="jump" href="#boss">从 01 Boss 选招看起 <span aria-hidden="true">↓</span></a>
      </div>
     </div>
-    <figure class="hero-reel" aria-label="王座主殿正式关卡实机战斗">
-     <div class="stage stage-native">
-      <video id="throne-clip" playsinline webkit-playsinline muted controls preload="none" width="1072" height="540" poster="media/throne-hall.webp?v=80" src="media/throne-hall-clean.mp4?v=82" aria-label="王座主殿正式关卡实机：玩家横移躲避重击裂地，贴身反击连招后丝血撤退，Boss 沿导航自主追击" aria-describedby="throne-note">请使用下方链接打开实机视频。</video>
+    <figure class="hero-reel" aria-label="王座主殿手操实机战斗">
+     <div class="stage stage-native stage-throne">
+      <video id="throne-clip" playsinline webkit-playsinline muted controls preload="none" width="1280" height="676" poster="media/throne-hall.webp?v=84" src="media/throne-hall-clean.mp4?v=84" aria-label="王座主殿手操实机：开启 F8 决策面板，展示战斧扫掠命中、玩家反击、裂地冲撞闪避与近战普攻命中" aria-describedby="throne-note">请使用下方链接打开实机视频。</video>
       <button id="start-throne" class="play-cover" type="button" aria-label="播放王座主殿实机战斗"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z" fill="currentColor"/></svg></button>
      </div>
      <div class="switch mini-steps" role="group" aria-label="跳转至王座主殿关键阶段">
-      <button type="button" data-throne-step="0" aria-pressed="true">0.0s 读招躲裂地</button>
-      <button type="button" data-throne-step="1" aria-pressed="false">5.2s 贴身反击</button>
-      <button type="button" data-throne-step="2" aria-pressed="false">9.7s 撤退与追击</button>
+      <button type="button" data-throne-step="0" aria-pressed="true">0.0s 战斧互换击中</button>
+      <button type="button" data-throne-step="1" aria-pressed="false">3.0s 裂地与冲撞闪避</button>
+      <button type="button" data-throne-step="2" aria-pressed="false">12.0s 裂坑预警与普攻</button>
      </div>
-     <figcaption class="clipbar"><span id="throne-note">王座主殿正式关卡 · 保留双血条与技能栏 · 点击播放</span><div><a href="media/throne-hall-clean.mp4?v=82" target="_blank" rel="noopener">单独打开 ↗</a></div></figcaption>
-     <noscript><a href="media/throne-hall-clean.mp4?v=82">王座主殿实机视频</a></noscript>
+     <figcaption class="clipbar"><span id="throne-note">王座主殿手操实机 · 含 F8 面板与双方击中 · 点击播放</span><div><a href="media/throne-hall-clean.mp4?v=84" target="_blank" rel="noopener">单独打开 ↗</a></div></figcaption>
+     <noscript><a href="media/throne-hall-clean.mp4?v=84">王座主殿实机视频</a></noscript>
     </figure>
    </div>
    <nav class="roadmap" aria-label="三个核心问题">
@@ -372,5 +372,5 @@
  <div class="viewer-tools"><b id="shot-title"></b><button id="toggle-view"></button><button class="close" aria-label="关闭大图" autofocus>×</button></div>
  <div class="pan"><img alt="实机原图"></div><p></p>
 </dialog>
-<script src="app.js?v=81"></script>
+<script src="app.js?v=84"></script>
 </body></html>
